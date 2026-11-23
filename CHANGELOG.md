@@ -1,5 +1,32 @@
 # Cambios
 
+## 0.9.0 — 2026-11-23
+
+- Panel «Revisar documento» junto al editor, con referencias cruzadas/citas rotas, imágenes ausentes y comprobaciones bibliográficas locales.
+- Posibles duplicados por DOI o título/autores/año; edición de la referencia señalada conservando su identidad y sin fusión automática.
+- Avisos de LaTeX con origen y versión, ubicación solo mediante el mapa de bloques y registro conservado en fallos. Los resultados anteriores se invalidan tras editar y se conserva el último PDF válido.
+- Verificación funcional y renders nativos documentados en TESTING.md. El recorrido físico de la interfaz sigue pendiente. Las revisiones locales 0.7.1–0.8.2 anteriores se describen en ese mismo registro.
+
+## 0.8.2 — 2026-11-23
+
+- Ajuste de páginas al borrar, selección y deshacer entre columnas; reordenación nativa de tablas conservando celdas e identificadores.
+- Preparación explícita de recursos de LaTeX desde los errores y Configuración, con verificación posterior sin conexión.
+- Detección del motor actual del sistema, ruta seleccionada y runtime local disponible.
+
+## 0.8.1 — 2026-11-05
+
+- La página editable sigue las dos columnas de la plantilla en Escritura y Editor + PDF. Las fórmulas del PDF respetan el ancho de su columna.
+
+## 0.8.0 — 2026-11-05
+
+- Ecuaciones estructuradas con fracciones, raíces, potencias y operadores anidados, matrices y líneas alineadas; edición en contexto y prueba con LaTeX.
+- Acciones de insertar, eliminar y reordenar filas/columnas desde la celda activa, conservando selección e identidad.
+- Schema 5 para matemática estructurada, con lectura de documentos anteriores.
+
+## 0.7.1 — 2026-11-04
+
+- Acceso directo a Resumen / Abstract desde Documento y la barra del editor, con edición amplia y campos editoriales independientes por idioma.
+
 ## 0.7.0 — 2026-11-02
 
 - Navegación SyncTeX entre el editor y el PDF real: ⌥⌘J o botón para localizar el párrafo; ⌘-clic en el PDF para volver al editor, también desde el modo PDF.

@@ -1,0 +1,52 @@
+{
+  "origin": "Native NSHostingView cacheDisplay, ReviewCaptureTests fixture; not a screen-control session",
+  "date": "2026-11-23",
+  "logicalSizes": {
+    "panel-light.png": [
+      715,
+      300
+    ],
+    "panel-dark.png": [
+      715,
+      300
+    ],
+    "workspace-minimum.png": [
+      940,
+      640
+    ],
+    "workspace-combined.png": [
+      1280,
+      850
+    ],
+    "composition-located.png": [
+      715,
+      300
+    ],
+    "composition-unlocated.png": [
+      715,
+      300
+    ],
+    "stale.png": [
+      715,
+      300
+    ],
+    "reference-context.png": [
+      715,
+      300
+    ],
+    "reference-form.png": [
+      610,
+      630
+    ]
+  },
+  "scale": 2,
+  "subject": "Broken local cross-reference, mapped/unmapped composition fixtures, stale results, and reference correction",
+  "limitations": [
+    "Synthetic document",
+    "No physical mouse or keyboard interaction",
+    "No VoiceOver certification",
+    "Composition screenshots use labeled synthetic findings; real Tectonic mapping is tested separately",
+    "Reference form rendered separately from the request returned by actual navigation; not an attached-sheet interaction capture"
+  ],
+  "reproduce": "NABERIUS_REVIEW_CAPTURE_DIR=/tmp/naberius-review NABERIUS_BUILD_DIR=/tmp/naberius-build ./script/test.sh --filter ReviewCaptureTests"
+}

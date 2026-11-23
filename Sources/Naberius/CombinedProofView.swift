@@ -14,11 +14,12 @@ struct CombinedProofView:View {
                 Button {session.setEditorMode(.pdf)} label:{Image(systemName:"arrow.up.left.and.arrow.down.right")}.help(L10n.text("Ampliar PDF"))
             }.padding(12)
             HStack(spacing:6) {
-                if session.compiling {ProgressView().controlSize(.mini);Text(L10n.text("Componiendo…"))}
+                if session.compiling {ProgressView().controlSize(.mini);Text(session.resourceMessage ?? L10n.text("Componiendo…"))}
                 else if session.previewIssue != nil {Image(systemName:"exclamationmark.triangle");Text(L10n.text("No se pudo actualizar"))}
                 else if session.proofNeedsUpdate {Text(session.automaticPreview ? L10n.text("Se actualizará tras una pausa.") : L10n.text("Hay cambios sin componer."))}
-                else {Text(L10n.text("PDF actualizado"))}
+                else {Text(session.resourceMessage ?? L10n.text("PDF actualizado"))}
                 Spacer()
+                LaTeXRecoveryAction(session:session)
                 if session.previewIssue != nil {Button(L10n.text("Detalles")){session.sheet = .diagnostic}}
             }.font(.caption).foregroundStyle(.secondary).padding(.horizontal,12).padding(.bottom,10)
             Divider()

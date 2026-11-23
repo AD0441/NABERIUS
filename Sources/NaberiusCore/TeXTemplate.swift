@@ -86,6 +86,8 @@ public struct TemplateField:Codable,Equatable,Identifiable,Sendable {
         }
         return TeXTemplate.plain(original)
     }
+    public var isAbstract:Bool {alias == .abstract || (alias == .custom && ["abstract","englishabstract","frenchabstract"].contains(macro))}
+    public var isSingleParagraphAbstract:Bool {isAbstract && !id.hasSuffix(".environment")}
     var range:NSRange {NSRange(location:location,length:length)}
     public var label:String {
         let names=["fnm":L10n.text("Nombre"),"sur":L10n.text("Apellido"),"spfx":L10n.text("Prefijo del apellido"),"sfx":L10n.text("Sufijo del nombre"),"email":L10n.text("Correo"),"orgdiv":L10n.text("Departamento"),"orgname":L10n.text("Organización"),"street":L10n.text("Dirección"),"city":L10n.text("Ciudad"),"postcode":L10n.text("Código postal"),"state":L10n.text("Región"),"country":L10n.text("País"),"IEEEauthorblockN":L10n.text("Autor"),"IEEEauthorblockA":L10n.text("Afiliación"),"thanks":L10n.text("Financiación / nota del título"),"thisvolume":L10n.text("Volumen"),"thismonth":L10n.text("Mes de publicación"),"thisyear":L10n.text("Año de publicación"),"thisdoi":L10n.text("DOI editorial"),"thisstartpage":L10n.text("Página inicial"),"thisendpage":L10n.text("Página final"),"frenchabstract":L10n.text("Resumen en francés"),"englishabstract":L10n.text("Resumen en inglés")]

@@ -1,0 +1,827 @@
+Batería completa (101 Core; 54 App ejecutadas + 1 captura optativa omitida)
+Building for debugging...
+[Using on-disk description]
+[3 / 11] NaberiusCoreTests-product
+[7 / 15] NaberiusAppTests-product
+[13 / 20] NaberiusCoreTests-product
+[17 / 22] NaberiusCoreTests-product
+[19 / 25] NaberiusAppTests-product
+[21 / 25] NaberiusCoreTests-product
+Build complete! (2,25 s)
+Test Suite 'All tests' started at 2026-11-23 01:38:40.069.
+Test Suite 'All tests' passed at 2026-11-23 01:38:40.071.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+Test Suite 'All tests' started at 2026-11-23 01:38:40.289.
+Test Suite 'All tests' passed at 2026-11-23 01:38:40.291.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite TypesettingTests started.
+◇ Suite TablePasteTests started.
+◇ Suite TemplatePackageTests started.
+◇ Suite LongTableTests started.
+◇ Suite ColumnEquationTests started.
+◇ Suite LocalizationTests started.
+◇ Suite StructuredMathTests started.
+◇ Suite ElementListTests started.
+◇ Suite CompositionDiagnosticTests started.
+◇ Suite BibliographyTests started.
+◇ Suite CompositionTests started.
+◇ Suite BibliographyImportTests started.
+◇ Suite DocumentReviewTests started.
+◇ Suite DocumentTests started.
+◇ Suite TemplateCompatibilityTests started.
+◇ Suite JournalTests started.
+◇ Suite TemplateProtectionTests started.
+◇ Suite TemplateTests started.
+◇ Suite TemplateZIPTests started.
+◇ Suite CitationContextTests started.
+◇ Suite StructuralTests started.
+◇ Suite FragmentTests started.
+◇ Suite PDFSynchronizationTests started.
+◇ Suite TemplateCompositionTests started.
+◇ Suite TableEditTests started.
+◇ Test "builtins export their actual class with safe portable font setup" started.
+◇ Test "spreadsheet quotes preserve embedded separators Unicode and empty cells" started.
+◇ Test "typographic logos are boundary aware escaped and preserve adjacent text" started.
+◇ Test "expansion preserves existing cells semantic identifiers and source value" started.
+◇ Test "overflow and invalid destinations reject the whole paste" started.
+◇ Test "ragged ranges are padded and only the final row terminator is ignored" started.
+◇ Test "the supplied Springer ZIP configures and composes its real class" started.
+◇ Test "old template data remains readable with explicit typography preserved" started.
+◇ Test "editorial bibliography retains chapter containers editions editors and publication places" started.
+◇ Test "malformed and oversized ranges are rejected without truncation" started.
+◇ Test "standard journal citations do not assume natbib from the presence of BST files" started.
+◇ Test "table styles have distinct real LaTeX rules" started.
+◇ Test "package detection is independent of the journal name" started.
+◇ Test "an imported class composes actual native content in the restricted engine" started.
+◇ Test "legacy equations decode unchanged and upgrade only after structured editing" started.
+◇ Test "wide numbered and inline matrices fit the active TeX column" started.
+◇ Test "matrix resize and subtree replacement preserve the other cells" started.
+◇ Test "long tables wrap and retain every row across real PDF pages" started.
+◇ Test "structured publisher fields retain formatting and escape edited data" started.
+◇ Test "two column journal tables retain every row across repeated floats" started.
+◇ Test "export preserves resources and the original entry separately" started.
+◇ Test "invalid structures depth sizes and code-like leaves do not become TeX commands" started.
+◇ Test "aligned lines preserve both sides during resize and serialization" started.
+◇ Test "recovery retains structured formulas and matrix dimensions" started.
+◇ Test "new lists require schema four and survive archive fragment and reordering" started.
+◇ Test "exports standard LaTeX lists with escaped fallback captions and pages" started.
+◇ Test "offline missing fonts explain preparation without mislabeling syntax failures" started.
+◇ Test "layouts survive archive roundtrip and reject unsafe dimensions" started.
+◇ Test "structured equations and internal references travel between documents" started.
+◇ Test "engine discovery honors custom path and the current Codex runtime" started.
+◇ Test "real LaTeX compilation produces a PDF without mutating source" started.
+◇ Test "BibTeX parser handles nested fields" started.
+◇ Test "only recoverable resource errors offer preparation" started.
+◇ Test "CSL JSON roundtrip preserves represented fields" started.
+◇ Test "CSL generates real citations and bibliography" started.
+◇ Test "narrative parenthetical multiple and locator are linked to references" started.
+◇ Test "interrupted recovery upgrades an old snapshot when lists are added" started.
+◇ Test "Latin one is explicit and preambles are never executed" started.
+◇ Test "malformed input fails without importing partial records" started.
+◇ Test "a missing editorial class names the resource and recovery actions" started.
+◇ Test "unknown CSL fields corporate names suffixes and full dates survive export" started.
+◇ Test "circular and missing definitions are bounded and reported" started.
+◇ Test "macros concatenation inheritance names and TeX accents produce structured CSL" started.
+◇ Test "unlabeled inline equations cannot serve as cross reference destinations" started.
+◇ Test "review finds placed broken objects and returns their exact identity" started.
+◇ Test "duplicate candidates normalize DOI and preserve both records" started.
+◇ Test "review preserves original import warnings and cancellation is cooperative" started.
+◇ Test "archive CSL and BibTeX exports preserve extra data after editing represented fields" started.
+◇ Test "RIS parser preserves missing metadata" started.
+◇ Test "portable project uses internal resource paths and escapes input" started.
+◇ Test "real overflow and failed composition retain mapped diagnostics" started.
+◇ Test "lists compile with real pages and exactly one entry per multipage table" started.
+◇ Test "TeX diagnostics accept generated paths and reject guessed locations" started.
+◇ Test "legitimate anonymous corporate and undated works do not require DOI" started.
+◇ Test "atomic save detects conflicts and recovery remains intact" started.
+◇ Test "all explicit interface keys exist in the packaged Spanish catalog" started.
+◇ Test "truncated corrupt and oversized declarations are rejected" started.
+◇ Test "moving figures renumbers references without changing destination" started.
+◇ Test "search whole words and case options" started.
+◇ Test "replace respects Unicode and literal replacement syntax" started.
+◇ Test "free variants preserve editing hints and unlock a separate design" started.
+◇ Test "temporary cleanup removes only a Naberius compiler workspace" started.
+◇ Test "title funding and bilingual environments remain separate editable fields" started.
+◇ Test "completion retains the main source and validates resource paths" started.
+◇ Test "large document serializes within a measurable budget" started.
+◇ Test "legacy class font encoding is prepared without changing its font family" started.
+◇ Test "archive round trip preserves content identifiers assets and cursor" started.
+◇ Test "IEEE keyword environment is detected without exposing author macros as title text" started.
+◇ Test "unsafe ZIP paths are rejected before reading members" started.
+◇ Test "explicit bibliography style after the body wins over bundled styles" started.
+◇ Test "template changes preserve semantic document" started.
+◇ Test "narrative names come from CSL for multiple authors and institutions" started.
+◇ Test "compiler profile permits its workspace and denies sibling private data" started.
+◇ Test "columns and asymmetric margins round trip with schema three" started.
+◇ Test "two column layout composes asymmetric margins and all long table rows" started.
+◇ Test "later citations update earlier year suffixes without losing affixes or locators" started.
+◇ Test "template locks are per property and survive existing archive format" started.
+◇ Test "APA narrative uses a conjunction while parenthetical retains the ampersand" started.
+◇ Test "template scanner diagnoses compatibility without execution" started.
+◇ Test "ambiguous duplicate symlink oversized and truncated archives are rejected" started.
+◇ Test "failed TeX composition leaves a document serializable" started.
+◇ Test "missing or malformed synchronization fails safely and unknown blocks do not fall back" started.
+◇ Test "multiple entry variants can be selected without discarding package files" started.
+◇ Test "numeric narrative preserves first appearance numbering and repeated references" started.
+◇ Test "template importer maps class geometry and reports dependencies without running source" started.
+◇ Test "appendices and separators export as semantic LaTeX commands" started.
+◇ Test "a complete ZIP configures unknown classes and retains binary resources" started.
+◇ Test "synchronized sources preserve paragraph identities and ordinary export remains self contained" started.
+◇ Test "first and last positions work without a header while minimum dimensions remain" started.
+◇ Test "real SyncTeX maps a paragraph forward and back across pages and editorial classes" started.
+◇ Test "nested formulas and matrices compose real inline and block math offline" started.
+◇ Test "journal recovers edits between snapshots and ignores a torn final transaction" started.
+◇ Test "all builtin templates compose actual LaTeX including letter chapters and two columns" started.
+◇ Test "moves preserve header object identity and connected references" started.
+◇ Test case passing 2 arguments text → "a	b
+
+", expected → [["a", "b"], ["", ""]] to "ragged ranges are padded and only the final row terminator is ignored" started.
+◇ Test case passing 2 arguments text → "a	b
+c", expected → [["a", "b"], ["c", ""]] to "ragged ranges are padded and only the final row terminator is ignored" started.
+◇ Test case passing 1 argument template → DocumentTemplate(id: "report", name: "Informe académico", detail: "Estructura clara para comunicar resultados.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.4, marginMM: 25.0, paper: "a4paper", cover: false, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.report, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 7.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "builtins export their actual class with safe portable font setup" started.
+◇ Test case passing 1 argument template → DocumentTemplate(id: "blank", name: "En blanco", detail: "Una página para comenzar.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.15, marginMM: 25.0, paper: "a4paper", cover: false, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.article, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 7.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "builtins export their actual class with safe portable font setup" started.
+◇ Test case passing 2 arguments text → "	", expected → [["", ""]] to "ragged ranges are padded and only the final row terminator is ignored" started.
+◇ Test case passing 1 argument template → DocumentTemplate(id: "article", name: "Artículo científico", detail: "Resumen, secciones y bibliografía.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.15, marginMM: 25.0, paper: "a4paper", cover: false, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.article, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 7.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "builtins export their actual class with safe portable font setup" started.
+◇ Test case passing 1 argument style → "Académico" to "table styles have distinct real LaTeX rules" started.
+◇ Test case passing 2 arguments text → "", expected → [[""]] to "ragged ranges are padded and only the final row terminator is ignored" started.
+◇ Test case passing 1 argument style → "Simple" to "table styles have distinct real LaTeX rules" started.
+◇ Test "reordered long tables keep all rows in a real two column PDF" started.
+◇ Test case passing 1 argument style → "Cuadrícula" to "table styles have distinct real LaTeX rules" started.
+◇ Test case passing 1 argument template → DocumentTemplate(id: "thesis", name: "Tesis", detail: "Capítulos, portada y referencias.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.5, marginMM: 25.0, paper: "a4paper", cover: true, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.report, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 7.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "builtins export their actual class with safe portable font setup" started.
+◇ Test case passing 1 argument text → ""sin cerrar	b" to "malformed and oversized ranges are rejected without truncation" started.
+◇ Test "ambiguous table identities are rejected by the archive" started.
+◇ Test case passing 1 argument name → "example-journal" to "package detection is independent of the journal name" started.
+◇ Test case passing 1 argument template → DocumentTemplate(id: "book", name: "Libro", detail: "Escritura extensa organizada en capítulos.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.15, marginMM: 25.0, paper: "a4paper", cover: true, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.book, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 5.0, paragraphSpacingPT: 0.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "builtins export their actual class with safe portable font setup" started.
+◇ Test case passing 1 argument text → ""cerrada"texto	b" to "malformed and oversized ranges are rejected without truncation" started.
+◇ Test case passing 1 argument template → DocumentTemplate(id: "letter", name: "Carta", detail: "Correspondencia formal y sobria.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.15, marginMM: 25.0, paper: "a4paper", cover: false, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.letter, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 7.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "builtins export their actual class with safe portable font setup" started.
+◇ Test case passing 1 argument name → "another-publisher" to "package detection is independent of the journal name" started.
+◇ Test case passing 1 argument editorial → false to "wide numbered and inline matrices fit the active TeX column" started.
+◇ Test case passing 1 argument editorial → true to "wide numbered and inline matrices fit the active TeX column" started.
+◇ Test "row and column limits cannot be exceeded" started.
+◇ Test case passing 1 argument text → "x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	x	" to "malformed and oversized ranges are rejected without truncation" started.
+◇ Test case passing 1 argument template → DocumentTemplate(id: "article-two-columns", name: "Artículo en dos columnas", detail: "Artículo libre con columnas, separación y márgenes configurables.", version: 1, category: "Integradas", font: "Times New Roman", fontSize: 10.0, lineSpacing: 1.15, marginMM: 20.0, paper: "a4paper", cover: false, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.article, columns: Optional(2), columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 0.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "builtins export their actual class with safe portable font setup" started.
+◇ Test "middle insertion and removal preserve unaffected row and column identities" started.
+◇ Test "invalid destinations and header moves are rejected atomically" started.
+◇ Test case passing 1 argument kind → "article" to "long tables wrap and retain every row across real PDF pages" started.
+◇ Test case passing 1 argument text → "x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+x
+" to "malformed and oversized ranges are rejected without truncation" started.
+◇ Test case passing 2 arguments log → "Could not locate a virtual/physical font for TFM "zptmcm7v".", expected → true to "only recoverable resource errors offer preparation" started.
+◇ Test case passing 1 argument style → .apa to "CSL generates real citations and bibliography" started.
+◇ Test case passing 1 argument style → .ieee to "CSL generates real citations and bibliography" started.
+◇ Test case passing 2 arguments log → "not loadable: Metric (TFM)", expected → true to "only recoverable resource errors offer preparation" started.
+◇ Test case passing 1 argument style → .vancouver to "CSL generates real citations and bibliography" started.
+◇ Test case passing 1 argument style → .chicago to "CSL generates real citations and bibliography" started.
+◇ Test case passing 2 arguments log → "error: package.sty not in cache", expected → true to "only recoverable resource errors offer preparation" started.
+◇ Test case passing 2 arguments log → "Undefined control sequence", expected → false to "only recoverable resource errors offer preparation" started.
+◇ Test case passing 2 arguments log → "File `journal.cls' not found", expected → false to "only recoverable resource errors offer preparation" started.
+◇ Test case passing 1 argument source → "@article{one,title={unclosed}" to "malformed input fails without importing partial records" started.
+◇ Test case passing 1 argument source → "@string{x=}" to "malformed input fails without importing partial records" started.
+◇ Test "copied academic objects bring resources references and internal targets" started.
+◇ Test case passing 1 argument source → "@book(one,title="never)" to "malformed input fails without importing partial records" started.
+◇ Test "external fragment targets become explicit missing references and ambiguous identities are rejected" started.
+◇ Test case passing 1 argument templateID → "article" to "lists compile with real pages and exactly one entry per multipage table" started.
+◇ Test case passing 1 argument templateID → "report" to "lists compile with real pages and exactly one entry per multipage table" started.
+◇ Test case passing 1 argument templateID → "book" to "lists compile with real pages and exactly one entry per multipage table" started.
+◇ Test case passing 1 argument templateID → "letter" to "lists compile with real pages and exactly one entry per multipage table" started.
+◇ Test case passing 1 argument templateID → "article-two-columns" to "lists compile with real pages and exactly one entry per multipage table" started.
+◇ Test case passing 3 arguments text → "café cafétería CAFÉ", whole → true, expected → 2 to "search whole words and case options" started.
+◇ Test case passing 3 arguments text → "cat scatter Cat", whole → false, expected → 3 to "search whole words and case options" started.
+◇ Test case passing 1 argument path → "../outside.tex" to "unsafe ZIP paths are rejected before reading members" started.
+◇ Test case passing 1 argument path → "/absolute.tex" to "unsafe ZIP paths are rejected before reading members" started.
+◇ Test case passing 1 argument path → "folder/../outside.tex" to "unsafe ZIP paths are rejected before reading members" started.
+◇ Test case passing 1 argument style → .apa to "narrative names come from CSL for multiple authors and institutions" started.
+◇ Test case passing 1 argument path → "a//b.tex" to "unsafe ZIP paths are rejected before reading members" started.
+◇ Test case passing 1 argument style → .ieee to "narrative names come from CSL for multiple authors and institutions" started.
+BENCHMARK 3000 paragraphs, 150000 words, 87425 bytes, 0.376609291 seconds
+◇ Test case passing 1 argument path → "C:drive.tex" to "unsafe ZIP paths are rejected before reading members" started.
+◇ Test case passing 1 argument style → .vancouver to "narrative names come from CSL for multiple authors and institutions" started.
+◇ Test case passing 1 argument path → "link\file.tex" to "unsafe ZIP paths are rejected before reading members" started.
+◇ Test case passing 1 argument style → .chicago to "narrative names come from CSL for multiple authors and institutions" started.
+◇ Test case passing 2 arguments source → "\documentclass{article}", compatible → true to "template scanner diagnoses compatibility without execution" started.
+◇ Test case passing 2 arguments source → "\immediate\write18{touch bad}", compatible → false to "template scanner diagnoses compatibility without execution" started.
+! SyncTeX Error : Bad preamble
+
+◇ Test case passing 2 arguments source → "\input{../secret}", compatible → false to "template scanner diagnoses compatibility without execution" started.
+◇ Test case passing 1 argument style → .ieee to "numeric narrative preserves first appearance numbering and repeated references" started.
+◇ Test case passing 1 argument style → .vancouver to "numeric narrative preserves first appearance numbering and repeated references" started.
+◇ Test case passing 1 argument kind → "blank" to "real SyncTeX maps a paragraph forward and back across pages and editorial classes" started.
+◇ Test case passing 1 argument kind → "report" to "real SyncTeX maps a paragraph forward and back across pages and editorial classes" started.
+◇ Test case passing 1 argument kind → "article-two-columns" to "real SyncTeX maps a paragraph forward and back across pages and editorial classes" started.
+◇ Test case passing 1 argument kind → "zip" to "real SyncTeX maps a paragraph forward and back across pages and editorial classes" started.
+◇ Test case passing 1 argument inline → false to "nested formulas and matrices compose real inline and block math offline" started.
+◇ Test case passing 1 argument inline → true to "nested formulas and matrices compose real inline and block math offline" started.
+◇ Test case passing 1 argument kind → "letter" to "real SyncTeX maps a paragraph forward and back across pages and editorial classes" started.
+◇ Test case passing 1 argument template → DocumentTemplate(id: "blank", name: "En blanco", detail: "Una página para comenzar.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.15, marginMM: 25.0, paper: "a4paper", cover: false, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.article, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 7.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "all builtin templates compose actual LaTeX including letter chapters and two columns" started.
+✔ Test "ragged ranges are padded and only the final row terminator is ignored" with 4 test cases passed after 6.118 seconds.
+✔ Test "the supplied Springer ZIP configures and composes its real class" passed after 6.118 seconds.
+✔ Test "overflow and invalid destinations reject the whole paste" passed after 6.118 seconds.
+✔ Test "spreadsheet quotes preserve embedded separators Unicode and empty cells" passed after 6.119 seconds.
+✔ Test "old template data remains readable with explicit typography preserved" passed after 6.119 seconds.
+✔ Test "table styles have distinct real LaTeX rules" with 3 test cases passed after 6.119 seconds.
+✔ Test "typographic logos are boundary aware escaped and preserve adjacent text" passed after 6.119 seconds.
+✔ Test "malformed and oversized ranges are rejected without truncation" with 4 test cases passed after 6.134 seconds.
+✔ Test "editorial bibliography retains chapter containers editions editors and publication places" passed after 6.134 seconds.
+◇ Test case passing 1 argument duplicateRow → true to "ambiguous table identities are rejected by the archive" started.
+◇ Test case passing 1 argument duplicateRow → false to "ambiguous table identities are rejected by the archive" started.
+✔ Test "expansion preserves existing cells semantic identifiers and source value" passed after 6.135 seconds.
+✔ Test "package detection is independent of the journal name" with 2 test cases passed after 6.135 seconds.
+✔ Test "builtins export their actual class with safe portable font setup" with 7 test cases passed after 6.135 seconds.
+✔ Test "legacy equations decode unchanged and upgrade only after structured editing" passed after 6.135 seconds.
+✔ Test "matrix resize and subtree replacement preserve the other cells" passed after 6.135 seconds.
+✔ Test "structured publisher fields retain formatting and escape edited data" passed after 6.135 seconds.
+◇ Test case passing 1 argument action → .removeRow(0) to "invalid destinations and header moves are rejected atomically" started.
+◇ Test case passing 1 argument action → .moveRow(0, 2) to "invalid destinations and header moves are rejected atomically" started.
+◇ Test case passing 1 argument action → .moveRow(2, 0) to "invalid destinations and header moves are rejected atomically" started.
+◇ Test case passing 1 argument action → .insertRow(0) to "invalid destinations and header moves are rejected atomically" started.
+◇ Test case passing 1 argument action → .removeRow(-1) to "invalid destinations and header moves are rejected atomically" started.
+◇ Test case passing 1 argument action → .moveColumn(1, 3) to "invalid destinations and header moves are rejected atomically" started.
+◇ Test case passing 1 argument action → .removeColumn(3) to "invalid destinations and header moves are rejected atomically" started.
+✔ Test "aligned lines preserve both sides during resize and serialization" passed after 6.137 seconds.
+✔ Test "invalid structures depth sizes and code-like leaves do not become TeX commands" passed after 6.137 seconds.
+✔ Test "export preserves resources and the original entry separately" passed after 6.137 seconds.
+✔ Test "offline missing fonts explain preparation without mislabeling syntax failures" passed after 6.137 seconds.
+✔ Test "exports standard LaTeX lists with escaped fallback captions and pages" passed after 6.137 seconds.
+✔ Test "recovery retains structured formulas and matrix dimensions" passed after 6.137 seconds.
+✔ Test "new lists require schema four and survive archive fragment and reordering" passed after 6.137 seconds.
+✔ Test "layouts survive archive roundtrip and reject unsafe dimensions" passed after 6.138 seconds.
+✔ Test "engine discovery honors custom path and the current Codex runtime" passed after 6.138 seconds.
+✔ Test "BibTeX parser handles nested fields" passed after 6.138 seconds.
+✔ Test "CSL JSON roundtrip preserves represented fields" passed after 6.138 seconds.
+✔ Test "only recoverable resource errors offer preparation" with 5 test cases passed after 6.138 seconds.
+✔ Test "structured equations and internal references travel between documents" passed after 6.138 seconds.
+✔ Test "Latin one is explicit and preambles are never executed" passed after 6.138 seconds.
+✔ Test "interrupted recovery upgrades an old snapshot when lists are added" passed after 6.138 seconds.
+✔ Test "a missing editorial class names the resource and recovery actions" passed after 6.138 seconds.
+✔ Test "malformed input fails without importing partial records" with 3 test cases passed after 6.138 seconds.
+✔ Test "circular and missing definitions are bounded and reported" passed after 6.138 seconds.
+✔ Test "unknown CSL fields corporate names suffixes and full dates survive export" passed after 6.141 seconds.
+✔ Test "unlabeled inline equations cannot serve as cross reference destinations" passed after 6.141 seconds.
+✔ Test "review finds placed broken objects and returns their exact identity" passed after 6.144 seconds.
+✔ Test "macros concatenation inheritance names and TeX accents produce structured CSL" passed after 6.144 seconds.
+✔ Test "duplicate candidates normalize DOI and preserve both records" passed after 6.144 seconds.
+✔ Test "archive CSL and BibTeX exports preserve extra data after editing represented fields" passed after 6.144 seconds.
+✔ Test "portable project uses internal resource paths and escapes input" passed after 6.144 seconds.
+✔ Test "TeX diagnostics accept generated paths and reject guessed locations" passed after 6.147 seconds.
+✔ Test "RIS parser preserves missing metadata" passed after 6.147 seconds.
+✔ Test "legitimate anonymous corporate and undated works do not require DOI" passed after 6.147 seconds.
+✔ Test "atomic save detects conflicts and recovery remains intact" passed after 6.147 seconds.
+✔ Test "all explicit interface keys exist in the packaged Spanish catalog" passed after 6.147 seconds.
+✔ Test "truncated corrupt and oversized declarations are rejected" passed after 6.147 seconds.
+✔ Test "moving figures renumbers references without changing destination" passed after 6.147 seconds.
+✔ Test "replace respects Unicode and literal replacement syntax" passed after 6.147 seconds.
+✔ Test "free variants preserve editing hints and unlock a separate design" passed after 6.147 seconds.
+✔ Test "search whole words and case options" with 2 test cases passed after 6.147 seconds.
+✔ Test "temporary cleanup removes only a Naberius compiler workspace" passed after 6.147 seconds.
+✔ Test "title funding and bilingual environments remain separate editable fields" passed after 6.147 seconds.
+✔ Test "completion retains the main source and validates resource paths" passed after 6.147 seconds.
+✔ Test "legacy class font encoding is prepared without changing its font family" passed after 6.147 seconds.
+✔ Test "unsafe ZIP paths are rejected before reading members" with 6 test cases passed after 6.147 seconds.
+✔ Test "archive round trip preserves content identifiers assets and cursor" passed after 6.147 seconds.
+✔ Test "template changes preserve semantic document" passed after 6.147 seconds.
+✔ Test "explicit bibliography style after the body wins over bundled styles" passed after 6.147 seconds.
+✔ Test "IEEE keyword environment is detected without exposing author macros as title text" passed after 6.147 seconds.
+✔ Test "compiler profile permits its workspace and denies sibling private data" passed after 6.147 seconds.
+✔ Test "large document serializes within a measurable budget" passed after 6.147 seconds.
+✔ Test "columns and asymmetric margins round trip with schema three" passed after 6.147 seconds.
+✔ Test "template locks are per property and survive existing archive format" passed after 6.147 seconds.
+✔ Test "narrative parenthetical multiple and locator are linked to references" passed after 6.148 seconds.
+✔ Test "ambiguous duplicate symlink oversized and truncated archives are rejected" passed after 6.147 seconds.
+✔ Test "template scanner diagnoses compatibility without execution" with 3 test cases passed after 6.147 seconds.
+✔ Test "missing or malformed synchronization fails safely and unknown blocks do not fall back" passed after 6.147 seconds.
+✔ Test "multiple entry variants can be selected without discarding package files" passed after 6.147 seconds.
+✔ Test "template importer maps class geometry and reports dependencies without running source" passed after 6.147 seconds.
+✔ Test "numeric narrative preserves first appearance numbering and repeated references" with 2 test cases passed after 6.147 seconds.
+✔ Test "appendices and separators export as semantic LaTeX commands" passed after 6.147 seconds.
+✔ Test "synchronized sources preserve paragraph identities and ordinary export remains self contained" passed after 6.147 seconds.
+✔ Test "first and last positions work without a header while minimum dimensions remain" passed after 6.147 seconds.
+✔ Test "a complete ZIP configures unknown classes and retains binary resources" passed after 6.147 seconds.
+✔ Test "journal recovers edits between snapshots and ignores a torn final transaction" passed after 6.147 seconds.
+✔ Test "moves preserve header object identity and connected references" passed after 6.147 seconds.
+✔ Test "ambiguous table identities are rejected by the archive" with 2 test cases passed after 6.144 seconds.
+✔ Test "row and column limits cannot be exceeded" passed after 6.133 seconds.
+✔ Test "middle insertion and removal preserve unaffected row and column identities" passed after 6.127 seconds.
+✔ Test "invalid destinations and header moves are rejected atomically" with 7 test cases passed after 6.126 seconds.
+✔ Test "copied academic objects bring resources references and internal targets" passed after 6.098 seconds.
+✔ Test "external fragment targets become explicit missing references and ambiguous identities are rejected" passed after 6.096 seconds.
+LONGTABLE_PDF article 7 pages /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-4977EBD0-42D5-40A3-913C-854E87649AFF/main.pdf
+✔ Suite TablePasteTests passed after 6.832 seconds.
+✔ Suite TypesettingTests passed after 6.833 seconds.
+✔ Suite CompositionDiagnosticTests passed after 6.833 seconds.
+✔ Suite BibliographyImportTests passed after 6.833 seconds.
+✔ Test "review preserves original import warnings and cancellation is cooperative" passed after 6.832 seconds.
+✔ Suite DocumentTests passed after 6.833 seconds.
+✔ Test "an imported class composes actual native content in the restricted engine" passed after 6.832 seconds.
+✔ Test "two column journal tables retain every row across repeated floats" passed after 6.832 seconds.
+✔ Test "wide numbered and inline matrices fit the active TeX column" with 2 test cases passed after 6.832 seconds.
+✔ Suite LocalizationTests passed after 6.842 seconds.
+✔ Suite TemplateZIPTests passed after 6.848 seconds.
+✔ Suite TemplateProtectionTests passed after 6.848 seconds.
+✔ Suite TemplateTests passed after 6.848 seconds.
+✔ Test "failed TeX composition leaves a document serializable" passed after 6.847 seconds.
+✔ Suite JournalTests passed after 6.848 seconds.
+✔ Suite FragmentTests passed after 6.848 seconds.
+◇ Test case passing 1 argument kind → "report" to "long tables wrap and retain every row across real PDF pages" started.
+✔ Suite ColumnEquationTests passed after 6.865 seconds.
+✔ Suite StructuralTests passed after 6.865 seconds.
+✔ Test "lists compile with real pages and exactly one entry per multipage table" with 5 test cases passed after 6.893 seconds.
+✔ Suite ElementListTests passed after 6.894 seconds.
+✔ Test "real overflow and failed composition retain mapped diagnostics" passed after 7.835 seconds.
+✔ Suite DocumentReviewTests passed after 7.836 seconds.
+✔ Test "standard journal citations do not assume natbib from the presence of BST files" passed after 8.523 seconds.
+✔ Suite TemplatePackageTests passed after 8.524 seconds.
+PDF_TEST_OUTPUT /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-D07FAAF5-FBEE-4103-915B-100982774EBE/main.pdf
+✔ Test "real LaTeX compilation produces a PDF without mutating source" passed after 9.065 seconds.
+✔ Suite CompositionTests passed after 9.065 seconds.
+TWO_COLUMN_PDF /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-A0583967-2F8D-43F8-A005-D8D9EC683812/main.pdf
+✔ Test "two column layout composes asymmetric margins and all long table rows" passed after 9.392 seconds.
+✔ Suite TemplateCompatibilityTests passed after 9.393 seconds.
+TEMPLATE_PDF blank /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-E4A0FF6F-A655-4C1B-B7F6-844875B2154A/main.pdf
+◇ Test case passing 1 argument template → DocumentTemplate(id: "report", name: "Informe académico", detail: "Estructura clara para comunicar resultados.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.4, marginMM: 25.0, paper: "a4paper", cover: false, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.report, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 7.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "all builtin templates compose actual LaTeX including letter chapters and two columns" started.
+✔ Test "real SyncTeX maps a paragraph forward and back across pages and editorial classes" with 5 test cases passed after 9.408 seconds.
+✔ Suite PDFSynchronizationTests passed after 9.409 seconds.
+✔ Test "nested formulas and matrices compose real inline and block math offline" with 2 test cases passed after 9.522 seconds.
+✔ Suite StructuredMathTests passed after 9.524 seconds.
+✔ Test "reordered long tables keep all rows in a real two column PDF" passed after 9.628 seconds.
+✔ Suite TableEditTests passed after 9.632 seconds.
+LONGTABLE_PDF report 10 pages /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-852F8F20-51F9-44D3-8946-DC037BBDA1D9/main.pdf
+◇ Test case passing 1 argument kind → "book" to "long tables wrap and retain every row across real PDF pages" started.
+TEMPLATE_PDF report /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-34D5267D-E8B0-4071-9D25-B2034F8D7959/main.pdf
+◇ Test case passing 1 argument template → DocumentTemplate(id: "article", name: "Artículo científico", detail: "Resumen, secciones y bibliografía.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.15, marginMM: 25.0, paper: "a4paper", cover: false, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.article, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 7.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "all builtin templates compose actual LaTeX including letter chapters and two columns" started.
+LONGTABLE_PDF book 8 pages /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-FE55E890-6C83-4CC0-8A83-D33957D9730E/main.pdf
+◇ Test case passing 1 argument kind → "letter" to "long tables wrap and retain every row across real PDF pages" started.
+✔ Test "later citations update earlier year suffixes without losing affixes or locators" passed after 11.339 seconds.
+TEMPLATE_PDF article /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-AEDF84C4-6DEC-414D-B77B-9300C419BE0E/main.pdf
+◇ Test case passing 1 argument template → DocumentTemplate(id: "thesis", name: "Tesis", detail: "Capítulos, portada y referencias.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.5, marginMM: 25.0, paper: "a4paper", cover: true, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.report, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 7.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "all builtin templates compose actual LaTeX including letter chapters and two columns" started.
+✔ Test "CSL generates real citations and bibliography" with 4 test cases passed after 12.055 seconds.
+✔ Suite BibliographyTests passed after 12.055 seconds.
+LONGTABLE_PDF letter 8 pages /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-0A80DBEB-B3AA-4C06-B34D-16CE1B9D5925/main.pdf
+✔ Test "long tables wrap and retain every row across real PDF pages" with 4 test cases passed after 12.232 seconds.
+✔ Suite LongTableTests passed after 12.233 seconds.
+TEMPLATE_PDF thesis /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-722EC00F-DA16-49E7-B90F-4145A8E313C0/main.pdf
+◇ Test case passing 1 argument template → DocumentTemplate(id: "book", name: "Libro", detail: "Escritura extensa organizada en capítulos.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.15, marginMM: 25.0, paper: "a4paper", cover: true, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.book, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 5.0, paragraphSpacingPT: 0.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "all builtin templates compose actual LaTeX including letter chapters and two columns" started.
+✔ Test "APA narrative uses a conjunction while parenthetical retains the ampersand" passed after 13.244 seconds.
+TEMPLATE_PDF book /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-1EAB68D4-8264-4119-A0F5-3F7ECEA93A49/main.pdf
+◇ Test case passing 1 argument template → DocumentTemplate(id: "letter", name: "Carta", detail: "Correspondencia formal y sobria.", version: 1, category: "Integradas", font: "Latin Modern Roman", fontSize: 12.0, lineSpacing: 1.15, marginMM: 25.0, paper: "a4paper", cover: false, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.letter, columns: nil, columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 7.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "all builtin templates compose actual LaTeX including letter chapters and two columns" started.
+TEMPLATE_PDF letter /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-029E0AF5-14C1-405E-93FD-805D5E76365B/main.pdf
+◇ Test case passing 1 argument template → DocumentTemplate(id: "article-two-columns", name: "Artículo en dos columnas", detail: "Artículo libre con columnas, separación y márgenes configurables.", version: 1, category: "Integradas", font: "Times New Roman", fontSize: 10.0, lineSpacing: 1.15, marginMM: 20.0, paper: "a4paper", cover: false, numberedHeadings: true, locked: false, package: nil, lockedProperties: nil, layout: Optional(NaberiusCore.DocumentLayout(documentClass: NaberiusCore.DocumentClass.article, columns: Optional(2), columnGapMM: nil, marginTopMM: nil, marginBottomMM: nil, marginLeftMM: nil, marginRightMM: nil, paragraphIndentMM: 0.0, paragraphSpacingPT: 0.0, header: "", footer: "", pageNumbers: true, recipient: "", opening: "", closing: "Atentamente,"))) to "all builtin templates compose actual LaTeX including letter chapters and two columns" started.
+TEMPLATE_PDF article-two-columns /var/folders/6w/n11_zcn55_7b5pxns6hbnx9h0000gn/T/Naberius-A7DA9148-C4F3-4970-8123-C3C13F91802C/main.pdf
+✔ Test "all builtin templates compose actual LaTeX including letter chapters and two columns" with 7 test cases passed after 15.545 seconds.
+✔ Suite TemplateCompositionTests passed after 15.546 seconds.
+✔ Test "narrative names come from CSL for multiple authors and institutions" with 4 test cases passed after 19.485 seconds.
+✔ Suite CitationContextTests passed after 19.486 seconds.
+✔ Test run with 101 tests in 25 suites passed after 19.486 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite ParagraphProjectionTests started.
+◇ Suite FigureTests started.
+◇ Suite AbstractEditorTests started.
+◇ Suite ResourcePreparationTests started.
+◇ Suite TableRangeTests started.
+◇ Suite OutlineTests started.
+◇ Suite TypographyTests started.
+◇ Suite EditorTests started.
+◇ Suite DocumentReviewSessionTests started.
+◇ Suite PDFNavigationTests started.
+◇ Suite PDFViewportTests started.
+◇ Suite ComparisonLayoutTests started.
+◇ Suite BibliographyReviewTests started.
+◇ Suite ReviewCaptureTests started.
+◇ Suite ListEditingTests started.
+◇ Suite LongDocumentEditingTests started.
+◇ Suite ColumnEditorTests started.
+◇ Suite ProofProtectionTests started.
+◇ Suite EditorialMetadataTests started.
+◇ Suite ObjectEditingTests started.
+◇ Suite InlineTableTests started.
+◇ Suite EditorialCaretTests started.
+◇ Test "incremental edits handle middle paragraphs multiline insertion and final empty paragraph" started.
+◇ Test "preparation verifies offline and retains document mode and history" started.
+◇ Test "single paragraph editorial macros compose multiline abstracts without losing stored breaks" started.
+◇ Suite PreviewModeTests started.
+◇ Test "range paste is one undo transaction and redo preserves expanded identities" started.
+◇ Test "abstract remains reachable when an object is selected or PDF is visible" started.
+◇ Test "plain single cell uses normal text paste and malformed ranges preserve document" started.
+◇ Test "an unmapped abstract is retained with explicit compatibility state" started.
+◇ Test "outline navigation uses semantic identity after list markers" started.
+◇ Test "failed preparation retains the last PDF and allows another explicit attempt" started.
+◇ Test "imported macro and environment abstracts update the original editorial field" started.
+◇ Test "edits during preparation remain pending and cancellation isolates documents" started.
+◇ Test "failed composition keeps the previous PDF and records versioned diagnostics" started.
+◇ Test "edited abstracts reach the real PDF after reopening without network" started.
+◇ Test "tall figure preview preserves aspect ratio when height is bounded" started.
+◇ Test "abstract edits undo redo and survive archive roundtrip" started.
+◇ Test "changing documents cancels review and composition results" started.
+◇ Test "native typing stable identifiers undo and heading return" started.
+◇ Test "stale PDF cannot navigate and a late result cannot move the next revision" started.
+◇ Test "forward and inverse navigation preserve content and undo while selecting the correct paragraph" started.
+◇ Test "recomposition replaces the map and queries from another document are discarded" started.
+◇ Test "rich text roundtrip preserves marks styles inline nodes and block identity" started.
+◇ Test "LaTeX logo changes glyphs without changing editing or exported characters" started.
+◇ Test "bilingual abstracts stay independent when edited" started.
+◇ Test "equation preview is cropped from an actual TeX PDF" started.
+◇ Test "document headings body and emphasis use bundled Latin Modern" started.
+◇ Test "fit mode keeps the whole page within a narrow viewport and manual zoom remains explicit" started.
+◇ Test "unmapped PDF regions do not select an unrelated paragraph and coordinates flip correctly" started.
+◇ Test "a broken reference selects its actual native attachment and becomes stale on edit" started.
+◇ Test "semantic list formatting is immediate and empty return exits the list" started.
+◇ Test "edits undo and archive reopening survive a switch from columns to continuous" started.
+◇ Test "a composition completed after editing keeps its original version" started.
+➜ Test capture() skipped.
+◇ Test "review imports only selected references into the document library" started.
+◇ Test "PDF proof protects the hidden editor from direct formatting and insertion" started.
+◇ Test "deleting content removes surplus pages and preserves column selection" started.
+◇ Test "native edits preserve a long document and stable block identities" started.
+◇ Test "editorial title edits stay synchronized with properties and undo" started.
+◇ Test "nested equation edits keep identity selection and one reversible document operation" started.
+◇ Test "native columns share text and selection in reading order" started.
+◇ Test "active table actions retain logical cell through moves undo and paste" started.
+◇ Test "native column moves preserve active cell and undo the complete reorder" started.
+◇ Test "a tall table fits its column without blocking subsequent text" started.
+◇ Test "equation attachment fits a narrow writing column" started.
+◇ Test "table menus follow active cell and protect header boundaries" started.
+◇ Test "comparison starts balanced and restores a manually adjusted divider across modes" started.
+◇ Test "inline edits group undo by cell and tab on the final cell appends a row" started.
+◇ Test case passing 1 argument source → "\abstract{Original abstract}" to "imported macro and environment abstracts update the original editorial field" started.
+◇ Test "table preview stays bounded while complete data remains in the document" started.
+◇ Test case passing 1 argument columns → 3 to "equation preview is cropped from an actual TeX PDF" started.
+◇ Test case passing 1 argument columns → 10 to "equation preview is cropped from an actual TeX PDF" started.
+◇ Test case passing 1 argument editorial → true to "edited abstracts reach the real PDF after reopening without network" started.
+◇ Test case passing 1 argument columns → 0 to "equation preview is cropped from an actual TeX PDF" started.
+◇ Test case passing 1 argument editorial → false to "edited abstracts reach the real PDF after reopening without network" started.
+◇ Test case passing 1 argument style → .bullet to "semantic list formatting is immediate and empty return exits the list" started.
+◇ Test case passing 1 argument source → "\begin{abstract}Original abstract\end{abstract}" to "imported macro and environment abstracts update the original editorial field" started.
+◇ Test "rapid edits compile the latest snapshot once without changing mode" started.
+◇ Test "automatic preview sleeps while inactive and manual refresh works when disabled" started.
+◇ Test "a cancelled composition cannot replace the next document PDF" started.
+◇ Test "reopening without a cached PDF schedules a new proof even at the same revision" started.
+◇ Test "leaving combined mode cancels a pending compilation" started.
+◇ Test case passing 1 argument composed → false to "equation attachment fits a narrow writing column" started.
+◇ Test case passing 1 argument composed → true to "equation attachment fits a narrow writing column" started.
+◇ Test case passing 1 argument style → .numbered to "semantic list formatting is immediate and empty return exits the list" started.
+✔ Suite ReviewCaptureTests passed after 0.001 seconds.
+◇ Test "a completed manual snapshot leaves later edits marked as stale" started.
+◇ Test "typing in the final empty paragraph does not inherit the preceding heading" started.
+◇ Test "automatic failures stay inline and do not retry the same revision" started.
+✔ Test "comparison starts balanced and restores a manually adjusted divider across modes" passed after 0.270 seconds.
+✔ Suite ComparisonLayoutTests passed after 0.271 seconds.
+NATIVE_TYPING_BENCHMARK 1000 paragraphs, 51000 words, 40 edits: 0.08397925 seconds
+✔ Test "incremental edits handle middle paragraphs multiline insertion and final empty paragraph" passed after 1.030 seconds.
+✔ Suite ParagraphProjectionTests passed after 1.030 seconds.
+✔ Test "range paste is one undo transaction and redo preserves expanded identities" passed after 1.180 seconds.
+✔ Test "abstract remains reachable when an object is selected or PDF is visible" passed after 1.180 seconds.
+✔ Test "an unmapped abstract is retained with explicit compatibility state" passed after 1.181 seconds.
+✔ Test "plain single cell uses normal text paste and malformed ranges preserve document" passed after 1.181 seconds.
+✔ Test "outline navigation uses semantic identity after list markers" passed after 1.181 seconds.
+✔ Suite TableRangeTests passed after 1.181 seconds.
+✔ Suite OutlineTests passed after 1.181 seconds.
+✔ Test "native typing stable identifiers undo and heading return" passed after 1.182 seconds.
+✔ Test "preparation verifies offline and retains document mode and history" passed after 1.183 seconds.
+✔ Test "tall figure preview preserves aspect ratio when height is bounded" passed after 1.183 seconds.
+✔ Suite FigureTests passed after 1.183 seconds.
+✔ Test "abstract edits undo redo and survive archive roundtrip" passed after 1.183 seconds.
+✔ Test "rich text roundtrip preserves marks styles inline nodes and block identity" passed after 1.183 seconds.
+✔ Test "bilingual abstracts stay independent when edited" passed after 1.183 seconds.
+✔ Suite EditorTests passed after 1.184 seconds.
+✔ Test "document headings body and emphasis use bundled Latin Modern" passed after 1.183 seconds.
+✔ Test "changing documents cancels review and composition results" passed after 1.184 seconds.
+✔ Test "fit mode keeps the whole page within a narrow viewport and manual zoom remains explicit" passed after 1.184 seconds.
+✔ Test "LaTeX logo changes glyphs without changing editing or exported characters" passed after 1.184 seconds.
+✔ Test "edits undo and archive reopening survive a switch from columns to continuous" passed after 1.184 seconds.
+✔ Suite PDFViewportTests passed after 1.185 seconds.
+✔ Test "PDF proof protects the hidden editor from direct formatting and insertion" passed after 1.185 seconds.
+✔ Suite ProofProtectionTests passed after 1.185 seconds.
+✔ Test "review imports only selected references into the document library" passed after 1.185 seconds.
+✔ Suite BibliographyReviewTests passed after 1.185 seconds.
+✔ Test "single paragraph editorial macros compose multiline abstracts without losing stored breaks" passed after 1.187 seconds.
+✔ Test "deleting content removes surplus pages and preserves column selection" passed after 1.189 seconds.
+✔ Test "native edits preserve a long document and stable block identities" passed after 1.189 seconds.
+✔ Test "nested equation edits keep identity selection and one reversible document operation" passed after 1.189 seconds.
+✔ Test "active table actions retain logical cell through moves undo and paste" passed after 1.189 seconds.
+✔ Test "editorial title edits stay synchronized with properties and undo" passed after 1.189 seconds.
+✔ Test "imported macro and environment abstracts update the original editorial field" with 2 test cases passed after 1.189 seconds.
+✔ Test "native column moves preserve active cell and undo the complete reorder" passed after 1.189 seconds.
+✔ Test "a tall table fits its column without blocking subsequent text" passed after 1.189 seconds.
+✔ Test "table menus follow active cell and protect header boundaries" passed after 1.189 seconds.
+✔ Test "equation attachment fits a narrow writing column" with 2 test cases passed after 1.189 seconds.
+✔ Test "inline edits group undo by cell and tab on the final cell appends a row" passed after 1.189 seconds.
+✔ Suite LongDocumentEditingTests passed after 1.190 seconds.
+✔ Suite EditorialMetadataTests passed after 1.190 seconds.
+✔ Suite ObjectEditingTests passed after 1.190 seconds.
+✔ Test "semantic list formatting is immediate and empty return exits the list" with 2 test cases passed after 1.201 seconds.
+✔ Test "native columns share text and selection in reading order" passed after 1.202 seconds.
+✔ Test "typing in the final empty paragraph does not inherit the preceding heading" passed after 1.201 seconds.
+✔ Test "table preview stays bounded while complete data remains in the document" passed after 1.201 seconds.
+✔ Suite ListEditingTests passed after 1.202 seconds.
+✔ Suite ColumnEditorTests passed after 1.202 seconds.
+✔ Suite InlineTableTests passed after 1.202 seconds.
+✔ Suite EditorialCaretTests passed after 1.202 seconds.
+✔ Test "equation preview is cropped from an actual TeX PDF" with 3 test cases passed after 1.205 seconds.
+✔ Suite TypographyTests passed after 1.206 seconds.
+✔ Test "a composition completed after editing keeps its original version" passed after 1.207 seconds.
+✔ Test "rapid edits compile the latest snapshot once without changing mode" passed after 1.207 seconds.
+✔ Test "leaving combined mode cancels a pending compilation" passed after 1.208 seconds.
+✔ Test "unmapped PDF regions do not select an unrelated paragraph and coordinates flip correctly" passed after 1.212 seconds.
+✔ Test "failed composition keeps the previous PDF and records versioned diagnostics" passed after 1.213 seconds.
+✔ Test "stale PDF cannot navigate and a late result cannot move the next revision" passed after 1.216 seconds.
+✔ Test "failed preparation retains the last PDF and allows another explicit attempt" passed after 1.217 seconds.
+✔ Test "forward and inverse navigation preserve content and undo while selecting the correct paragraph" passed after 1.217 seconds.
+✔ Test "a broken reference selects its actual native attachment and becomes stale on edit" passed after 1.218 seconds.
+✔ Suite DocumentReviewSessionTests passed after 1.218 seconds.
+✔ Test "automatic preview sleeps while inactive and manual refresh works when disabled" passed after 1.218 seconds.
+✔ Test "a completed manual snapshot leaves later edits marked as stale" passed after 1.218 seconds.
+✔ Test "recomposition replaces the map and queries from another document are discarded" passed after 1.221 seconds.
+✔ Suite PDFNavigationTests passed after 1.222 seconds.
+✔ Test "automatic failures stay inline and do not retry the same revision" passed after 1.242 seconds.
+✔ Test "reopening without a cached PDF schedules a new proof even at the same revision" passed after 1.242 seconds.
+✔ Test "edits during preparation remain pending and cancellation isolates documents" passed after 1.292 seconds.
+✔ Suite ResourcePreparationTests passed after 1.292 seconds.
+✔ Test "edited abstracts reach the real PDF after reopening without network" with 2 test cases passed after 1.400 seconds.
+✔ Suite AbstractEditorTests passed after 1.401 seconds.
+✔ Test "a cancelled composition cannot replace the next document PDF" passed after 1.432 seconds.
+✔ Suite PreviewModeTests passed after 1.433 seconds.
+✔ Test run with 55 tests in 23 suites passed after 1.433 seconds.
+
+
+Verificación posterior de cambios afectados (7 Core + 5 App + captura)
+Building for debugging...
+[Using on-disk description]
+[3 / 15] Naberius
+[11 / 23] Naberius-product
+[14 / 39] Naberius-product
+[16 / 39] Naberius-product
+[18 / 39] Naberius-product
+[20 / 41] Naberius
+[22 / 41] Naberius
+[27 / 43] Naberius
+[30 / 44] Naberius
+[31 / 44] Naberius
+[32 / 44] Naberius
+[34 / 46] Naberius-product
+[36 / 46] Naberius
+[39 / 45] NaberiusAppTests-product
+[48 / 54] NaberiusAppTests-product
+[53 / 57] NaberiusAppTests-product
+[55 / 57] NaberiusAppTests-product
+Build complete! (12,49 s)
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite DocumentReviewTests started.
+◇ Test "review preserves original import warnings and cancellation is cooperative" started.
+◇ Test "legitimate anonymous corporate and undated works do not require DOI" started.
+◇ Test "TeX diagnostics accept generated paths and reject guessed locations" started.
+◇ Test "real overflow and failed composition retain mapped diagnostics" started.
+◇ Test "unlabeled inline equations cannot serve as cross reference destinations" started.
+◇ Test "duplicate candidates normalize DOI and preserve both records" started.
+◇ Test "review finds placed broken objects and returns their exact identity" started.
+✔ Test "unlabeled inline equations cannot serve as cross reference destinations" passed after 0.009 seconds.
+✔ Test "review finds placed broken objects and returns their exact identity" passed after 0.009 seconds.
+✔ Test "duplicate candidates normalize DOI and preserve both records" passed after 0.010 seconds.
+✔ Test "legitimate anonymous corporate and undated works do not require DOI" passed after 0.010 seconds.
+✔ Test "TeX diagnostics accept generated paths and reject guessed locations" passed after 0.010 seconds.
+✔ Test "review preserves original import warnings and cancellation is cooperative" passed after 0.011 seconds.
+✔ Test "real overflow and failed composition retain mapped diagnostics" passed after 1.014 seconds.
+✔ Suite DocumentReviewTests passed after 1.014 seconds.
+✔ Test run with 7 tests in 1 suite passed after 1.015 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite DocumentReviewSessionTests started.
+◇ Suite ReviewCaptureTests started.
+◇ Test "changing documents cancels review and composition results" started.
+◇ Test "a composition completed after editing keeps its original version" started.
+◇ Test "review edits the signaled reference without changing its identity or another document" started.
+◇ Test "a broken reference selects its actual native attachment and becomes stale on edit" started.
+◇ Test "failed composition keeps the previous PDF and records versioned diagnostics" started.
+◇ Test capture() started.
+✔ Test "failed composition keeps the previous PDF and records versioned diagnostics" passed after 0.498 seconds.
+✔ Test "changing documents cancels review and composition results" passed after 0.498 seconds.
+✔ Test "a composition completed after editing keeps its original version" passed after 0.501 seconds.
+✔ Test "review edits the signaled reference without changing its identity or another document" passed after 0.502 seconds.
+✔ Test "a broken reference selects its actual native attachment and becomes stale on edit" passed after 0.502 seconds.
+✔ Suite DocumentReviewSessionTests passed after 0.503 seconds.
+✔ Test capture() passed after 2.897 seconds.
+✔ Suite ReviewCaptureTests passed after 2.898 seconds.
+✔ Test run with 6 tests in 2 suites passed after 2.898 seconds.
+
+
+Recaptura con superficie nativa explícita
+Building for debugging...
+[Using on-disk description]
+[2 / 8] NaberiusAppTests-product
+[4 / 10] NaberiusAppTests-product
+[7 / 11] NaberiusAppTests-product
+[9 / 11] NaberiusAppTests-product
+Build complete! (2,32 s)
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite ReviewCaptureTests started.
+◇ Test capture() started.
+✔ Test capture() passed after 2.516 seconds.
+✔ Suite ReviewCaptureTests passed after 2.517 seconds.
+✔ Test run with 1 test in 1 suite passed after 2.517 seconds.

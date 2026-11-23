@@ -26,6 +26,15 @@ struct TypesetProofView: View {
                 Button { session.showProof = false } label: { Label(L10n.text("Escribir"), systemImage: "square.and.pencil") }
             }.padding(16)
             Divider()
+            if let message=session.previewIssue ?? session.resourceMessage {
+                HStack {
+                    Text(message).fixedSize(horizontal:false,vertical:true)
+                    Spacer()
+                    LaTeXRecoveryAction(session:session)
+                    if session.previewIssue != nil {Button(L10n.text("Detalles")){session.sheet = .diagnostic}}
+                }.font(.caption).padding(12)
+                Divider()
+            }
             if session.previewURL != nil && session.proofNeedsUpdate {
                 HStack {
                     Label(L10n.text("El documento cambió desde esta composición."), systemImage: "clock.arrow.circlepath")

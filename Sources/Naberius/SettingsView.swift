@@ -7,7 +7,6 @@ struct SettingsView:View {
     @AppStorage("appearance") private var appearance=Appearance.system.rawValue
     @AppStorage("enginePath") private var enginePath=""
     @AppStorage("preferredEditorMode") private var preferredEditorMode=EditorMode.writing.rawValue
-    @AppStorage("editorColumnWidth") private var editorColumnWidth=false
     @AppStorage("reopenLast") private var reopenLast=false
     var body:some View{
         TabView{
@@ -15,11 +14,10 @@ struct SettingsView:View {
                 Picker(L10n.text("Vista al abrir"),selection:$preferredEditorMode){ForEach(EditorMode.allCases){Text($0.label).tag($0.rawValue)}}
                 Toggle(L10n.text("Actualizar PDF tras una pausa"),isOn:Binding(get:{session.automaticPreview},set:{session.setAutomaticPreview($0)}))
                 Picker(L10n.text("Pausa antes de componer"),selection:Binding(get:{session.previewDelay},set:{session.setPreviewDelay($0)})){Text(L10n.text("2 segundos")).tag(2.0);Text(L10n.text("4 segundos")).tag(4.0);Text(L10n.text("8 segundos")).tag(8.0)}
-                Toggle(L10n.text("Editar al ancho de una columna"),isOn:$editorColumnWidth)
                 Text(L10n.text("La escritura aproxima el diseño. Editor + PDF muestra las páginas reales de LaTeX y permite seguir escribiendo. La actualización automática funciona con la ventana activa y los paquetes locales.")).font(.caption).foregroundStyle(.secondary)
             };Text(L10n.text("Tus documentos y referencias permanecen en este Mac. No hay telemetría ni cuenta de usuario.")).font(.callout).foregroundStyle(.secondary);AboutView()}.formStyle(.grouped).tabItem{Label(L10n.text("General"),systemImage:"gearshape")}
             TemplateSettings(session:session).tabItem{Label(L10n.text("Plantillas"),systemImage:"doc.on.doc")}
-            Form{Text(L10n.text("Motor LaTeX")).font(.headline);Text(L10n.text("Tectonic compone el PDF bajo demanda. Por defecto usa solo paquetes ya disponibles en la caché local.")).foregroundStyle(.secondary);TextField(L10n.text("Ruta a Tectonic"),text:$enginePath);Button(L10n.text("Seleccionar motor…")){let p=NSOpenPanel();p.canChooseDirectories=false;if p.runModal() == .OK,let u=p.url{enginePath=u.path}};if let engine=Composer.detectedEngine(custom:enginePath){Label(L10n.text("Disponible: ")+engine.path,systemImage:"checkmark.circle").font(.caption).textSelection(.enabled)}else{Label(L10n.text("Motor no encontrado"),systemImage:"exclamationmark.triangle")};Divider();Text(L10n.text("La primera composición puede necesitar descargar paquetes de TeX. Esta acción requiere conexión y solo se ejecuta al pulsar el botón.")).font(.callout).foregroundStyle(.secondary);Button(L10n.text("Componer y permitir descarga de paquetes")){session.compile(allowNetwork:true)}.disabled(session.document==nil || session.compiling);Text(L10n.text("Los registros técnicos se muestran si ocurre un error. El documento maestro nunca se modifica durante la composición.")).font(.caption).foregroundStyle(.secondary)}.formStyle(.grouped).tabItem{Label(L10n.text("Composición"),systemImage:"doc.richtext")}
+            CompositionSettings(session:session,enginePath:$enginePath).tabItem{Label(L10n.text("Composición"),systemImage:"doc.richtext")}
         }.padding(14).frame(width:760,height:660)
     }
 }

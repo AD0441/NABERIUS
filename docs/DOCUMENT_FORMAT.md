@@ -37,3 +37,9 @@ Columnas, separación y márgenes por lado son opcionales en `DocumentLayout`. L
 ## Schema 4 — listas automáticas (0.6.0)
 
 Los nodos `figureList` y `tableList` conservan su UUID y posición en los bloques. Su contenido se deriva de los elementos del documento; los números de página se calculan al componer. Un documento que los incluye se guarda con `schemaVersion=4`, también al copiar un fragmento o recuperar un diario iniciado con una versión anterior del esquema. Las versiones anteriores de Naberius deben actualizarse para abrirlo. Sin esos nodos se conserva el esquema mínimo anterior, o una versión superior que ya tuviera el archivo. El contenedor binario sigue siendo v1.
+
+## Schema 5 — ecuaciones estructuradas (0.8.0)
+
+`MathExpression.structure` almacena un árbol opcional de términos con `kind`, `text`, `children`, `rows` y `columns`. Las fórmulas planas de documentos anteriores se abren con sus campos originales y se convierten a un árbol para editarlas. Solo las fórmulas con estructura almacenada requieren schema 5. Se conserva el UUID de la ecuación y las referencias que apuntan a él.
+
+La validación limita la profundidad a 16, los términos a 1024 y las matrices a 10 × 10. También verifica las dimensiones y la unicidad de los identificadores de fila y columna de cada tabla. Los fragmentos y el diario conservan las estructuras. Naberius 0.8.0 puede abrir los esquemas anteriores. Abrir schema 5 requiere 0.8.0 o posterior. El contenedor binario sigue siendo v1.

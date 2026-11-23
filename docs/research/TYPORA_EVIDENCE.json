@@ -1,0 +1,117 @@
+{
+  "review_date": "2026-11-04",
+  "timezone": "America/Santiago",
+  "target": "/Users/sebastian/Desktop/Typora.app",
+  "version": "1.14.15",
+  "build": "7789",
+  "bundle_id": "abnerworks.Typora",
+  "naberius_baseline": "68941f9d5cd3a0fa8fbab5f363bead3a0b392406",
+  "method": [
+    "read-only shell inspection",
+    "focused JavaScript and CSS text inspection",
+    "CUA interface observation using synthetic unsaved text"
+  ],
+  "rea": {
+    "used": false,
+    "reason": "No connected REA tools; CLI and Node launcher unavailable in inspected shell paths. No software installation or configuration changes.",
+    "evidence_ids": []
+  },
+  "artifacts": [
+    {
+      "path": "/Users/sebastian/Desktop/Typora.app/Contents/Info.plist",
+      "bytes": 6936,
+      "sha256": "782336524860def03bf34837fe51621748c21ef4f5be0d6898f51ca7df2535df"
+    },
+    {
+      "path": "/Users/sebastian/Desktop/Typora.app/Contents/MacOS/Typora",
+      "bytes": 3324464,
+      "sha256": "036737946036784f539a3554716f23954e3fe2b7a6c819dd7fb41fcff0943875"
+    },
+    {
+      "path": "/Users/sebastian/Desktop/Typora.app/Contents/Resources/TypeMark/index.html",
+      "bytes": 78245,
+      "sha256": "f8008914de8c80cb8b24dbe20eb451a3ae25319c1f45df1a914b336d5dfc7db9"
+    },
+    {
+      "path": "/Users/sebastian/Desktop/Typora.app/Contents/Resources/TypeMark/appsrc/main.js",
+      "bytes": 1693293,
+      "sha256": "77dfa9dd6b33a177d536ff52e68dc732befdc9d5de18bf105beda8604fee938d"
+    },
+    {
+      "path": "/Users/sebastian/Desktop/Typora.app/Contents/Resources/TypeMark/style/base-control.css",
+      "bytes": 86343,
+      "sha256": "7638d470fbccdd928dfd2608b5e4dcc87dd9789c09e6aee60f779999d8ad250c"
+    },
+    {
+      "path": "/Users/sebastian/Desktop/Typora.app/Contents/Resources/TypeMark/Docs/Quick Start.md",
+      "bytes": 4633,
+      "sha256": "fa8566478b5e1b68e054562dc4aff27f10c03238cd5a2778e56f684abd96fcd2"
+    },
+    {
+      "path": "/Users/sebastian/Desktop/Typora.app/Contents/Resources/TypeMark/Docs/Table Editing.md",
+      "bytes": 2651,
+      "sha256": "e3fc2f6849d0e50c1f27a7af775a394b6017eaf90ffebc65327e5b4b0dae9987"
+    },
+    {
+      "path": "/Users/sebastian/Desktop/Typora.app/Contents/Resources/TypeMark/Docs/Markdown Reference.md",
+      "bytes": 14034,
+      "sha256": "0ceb55ebf195b1859c03e8c9e4894011ca2d701298af8e1a840771dcac355063"
+    },
+    {
+      "path": "/Users/sebastian/Desktop/Typora.app/Contents/Resources/TypeMark/Docs/Use Images in Typora.md",
+      "bytes": 6837,
+      "sha256": "0bece968567fd387773cd2fbe736551262d36558c52d430e5b7020735e67d1ca"
+    },
+    {
+      "path": "/Users/sebastian/Desktop/Typora.app/Contents/Resources/TypeMark/Docs/Install and Use Pandoc.md",
+      "bytes": 5522,
+      "sha256": "c7d752d77dccb627177af5fb6a87d2d10b8ba2f2d495c612c69bbf1f5a067329"
+    }
+  ],
+  "focused_source_locations": [
+    {
+      "id": "TY-03",
+      "path": "Resources/TypeMark/appsrc/main.js",
+      "character_offset": 107701,
+      "observation": "MathJax.tex2svgPromise inline-math code path and SVG cache; static reading, not a runtime trace."
+    },
+    {
+      "id": "TY-04",
+      "path": "Resources/TypeMark/appsrc/main.js",
+      "character_offset": 823196,
+      "observation": "Table-context toolbar markup construction."
+    },
+    {
+      "id": "TY-05",
+      "path": "Resources/TypeMark/appsrc/main.js",
+      "character_offset": 1675549,
+      "observation": "setTypeWriterMode layout and scroll configuration."
+    },
+    {
+      "id": "TY-05",
+      "path": "Resources/TypeMark/style/base-control.css",
+      "character_offset": 40451,
+      "observation": "Focus-dependent block styling."
+    }
+  ],
+  "offset_convention": "Zero-based Python Unicode string index after UTF-8 decoding; not byte offset.",
+  "runtime_observed": [
+    "rendered headings and bold",
+    "rendered table",
+    "View menu includes source, focus, typewriter, outline and count",
+    "switching between source and represented document",
+    "2 by 2 matrix, fraction and square root rendered in document"
+  ],
+  "runtime_incomplete": [
+    "formula editing attempt ended with noWindowsAvailable",
+    "cell editing and row/column drag not verified",
+    "focus and typewriter not enabled",
+    "export not tested",
+    "no offline network-isolation test",
+    "no resource or latency measurement"
+  ],
+  "user_data": "Synthetic text only; no existing document edited; untitled test document not explicitly saved.",
+  "application_changes": false,
+  "publication": false,
+  "report": "TYPORA_REVIEW.md"
+}

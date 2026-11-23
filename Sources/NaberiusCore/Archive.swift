@@ -4,6 +4,7 @@ import Compression
 
 /// Single-file container: magic, big-endian uncompressed size, SHA-256, LZFSE JSON.
 public enum NabArchive {
+    public static let latestSchemaVersion=5
     public static let maxSize = 128 * 1024 * 1024
     private static let magic = Data("NABERIUS\u{0}1\n".utf8)
     public static func encode(_ document: NabDocument) throws -> Data {
@@ -41,7 +42,7 @@ public enum NabArchive {
         let document = try d.decode(NabDocument.self,from:json); try validate(document); return document
     }
     public static func validate(_ d: NabDocument) throws {
-        guard [1,2,3,4].contains(d.schemaVersion) else { throw NabError.invalid(L10n.text("Esta versión de documento requiere una versión más reciente de Naberius.")) }
+        guard (1...latestSchemaVersion).contains(d.schemaVersion) else { throw NabError.invalid(L10n.text("Esta versión de documento requiere una versión más reciente de Naberius.")) }
         guard d.blocks.count <= 100_000, d.assets.count <= 2000, d.nodes.count <= 50_000 else { throw NabError.invalid(L10n.text("El documento contiene demasiados elementos.")) }
         guard Set(d.blocks.map(\.id)).count == d.blocks.count, Set(d.nodes.map(\.id)).count == d.nodes.count, Set(d.assets.map(\.id)).count == d.assets.count, Set(d.references.map(\.id)).count == d.references.count else { throw NabError.invalid(L10n.text("El documento contiene identificadores duplicados.")) }
         guard d.assets.allSatisfy({ $0.data.count <= 32*1024*1024 && ($0.originalData?.count ?? 0) <= 32*1024*1024 }), d.assets.reduce(0, { $0 + $1.data.count + ($1.originalData?.count ?? 0) }) <= 80*1024*1024 else { throw NabError.invalid(L10n.text("Los recursos superan el tamaño admitido (32 MB por imagen; 80 MB en total).")) }
@@ -51,8 +52,12 @@ public enum NabArchive {
         guard [1,2].contains(layout.columnCount),layout.columnSeparationMM.isFinite,(3...20).contains(layout.columnSeparationMM),[layout.marginTopMM,layout.marginBottomMM,layout.marginLeftMM,layout.marginRightMM].compactMap({$0}).allSatisfy({$0.isFinite && (10...60).contains($0)}) else {throw NabError.invalid(L10n.text("Las columnas o los márgenes del documento están fuera de rango."))}
         guard layout.paragraphIndentMM.isFinite, (0...20).contains(layout.paragraphIndentMM), layout.paragraphSpacingPT.isFinite, (0...30).contains(layout.paragraphSpacingPT), [layout.header, layout.footer, layout.recipient, layout.opening, layout.closing].allSatisfy({ $0.count <= 4000 }) else { throw NabError.invalid(L10n.text("El diseño documental contiene valores fuera de rango.")) }
         for n in d.nodes {
+            if let structure=n.math.structure {guard d.schemaVersion>=5 else{throw NabError.invalid(L10n.text("La ecuación requiere el formato de documento actualizado."))};try structure.validate()}
             guard n.width.isFinite, (32...1600).contains(n.width), n.rows.count <= 200, n.rows.allSatisfy({ $0.count <= 30 }) else { throw NabError.invalid(L10n.text("Un objeto contiene dimensiones fuera de rango.")) }
             if n.kind == .table {
+                guard Set(n.rowIDs).count == n.rowIDs.count, Set(n.columnIDs).count == n.columnIDs.count else {
+                    throw NabError.invalid(L10n.text("La tabla contiene identificadores duplicados en filas o columnas."))
+                }
                 guard let first = n.rows.first, !first.isEmpty, n.rows.allSatisfy({ $0.count == first.count }) else { throw NabError.invalid(L10n.text("La tabla tiene filas incompatibles.")) }
             }
         }

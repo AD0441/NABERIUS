@@ -9,7 +9,7 @@ struct InspectorView:View {
     var body:some View {
         ScrollView {
             VStack(alignment:.leading,spacing:20) {
-                HStack { Text(session.selectedNode == nil ? L10n.text("Documento") : "Elemento").font(.headline);Spacer();Button {session.inspector=false} label:{Image(systemName:"xmark")}.buttonStyle(.plain).help(L10n.text("Cerrar inspector")) }
+                HStack { Text(session.selectedNode == nil ? L10n.text("Documento") : L10n.text("Elemento")).font(.headline);Spacer();if session.selectedNode != nil {Button(L10n.text("Documento")){session.showDocumentProperties()}};Button {session.inspector=false} label:{Image(systemName:"xmark")}.buttonStyle(.plain).help(L10n.text("Cerrar inspector")) }
                 if let id=session.selectedNode,let node=session.document?.nodes.first(where:{$0.id==id}) { NodeInspector(session:session,id:id,node:node) }
                 else if session.document != nil {
                     GroupBox(L10n.text("General")) { VStack(alignment:.leading,spacing:10) {
@@ -19,7 +19,12 @@ struct InspectorView:View {
                         if supports(.institution) && session.document?.template.package?.hasSeparateInstitutions != true {TextField(L10n.text("Institución"),text:meta(\.institution))}
                         if supports(.date) {TextField(L10n.text("Fecha"),text:meta(\.date))}
                         if supports(.keywords) {TextField(L10n.text("Palabras clave"),text:meta(\.keywords))}
-                        if supports(.abstract) {TextField(L10n.text("Resumen"),text:meta(\.abstract),axis:.vertical).lineLimit(3...6)}
+                        if supports(.abstract) {
+                            VStack(alignment:.leading,spacing:4) {
+                                HStack {Text(L10n.text("Resumen / Abstract")).font(.caption).foregroundStyle(.secondary);Spacer();Button(L10n.text("Ampliar…")){session.showAbstractEditor()}}
+                                TextField(L10n.text("Resumen"),text:meta(\.abstract),axis:.vertical).lineLimit(3...6)
+                            }
+                        }
                         Picker(L10n.text("Idioma"),selection:meta(\.language)) { Text(L10n.text("Español")).tag("es-ES");Text(L10n.text("English")).tag("en-US") }
                     }.padding(6) }
                     if let package=session.document?.template.package {EditorialFieldsView(session:session,package:package)}
@@ -79,11 +84,7 @@ struct NodeInspector:View {
                 }.frame(maxWidth:.infinity,minHeight:65).padding(10).background(Color(nsColor:.textBackgroundColor),in:.rect(cornerRadius:8))
                 HStack {Button(L10n.text("Componer con LaTeX")) {session.renderEquation(id)}.disabled(session.renderingEquation);if session.renderingEquation {ProgressView().controlSize(.small)}}
                 Text(session.equationImages[node.math] == nil ? L10n.text("Vista de estructura. Compón para ver la tipografía matemática del motor.") : L10n.text("Ecuación compuesta por Tectonic.")).font(.caption).foregroundStyle(.secondary)
-                Picker(L10n.text("Estructura"),selection:math(\.operation)){ForEach(MathOperation.allCases,id:\.rawValue){Text($0.label).tag($0)}}
-                TextField(node.math.operation == .fraction ? "Numerador" : L10n.text("Expresión / base"),text:math(\.first))
-                if [.fraction,.power,.subscripted,.integral].contains(node.math.operation){TextField(node.math.operation == .fraction ? "Denominador" : L10n.text("Segundo valor"),text:math(\.second))}
-                if [.sum,.integral].contains(node.math.operation){TextField(L10n.text("Límite inferior"),text:math(\.lower));TextField(L10n.text("Límite superior"),text:math(\.upper))}
-                LazyVGrid(columns:Array(repeating:GridItem(.flexible()),count:6),spacing:7){ForEach(["α","β","γ","δ","θ","λ","μ","π","σ","φ","ω","∞","×","÷","≤","≥","≠","ε"],id:\.self){symbol in Button(symbol){var m=node.math;m.first += symbol;value(\.math).wrappedValue=m}.help(L10n.format("Insertar %@",symbol))}}
+                Button(L10n.text("Editar ecuación en el documento")){session.editor?.editEquation(id)}
                 Toggle(L10n.text("En línea"),isOn:value(\.inline));Toggle(L10n.text("Numerar ecuación"),isOn:value(\.numbered)).disabled(node.inline)
             }
             if node.kind == .footnote {Text(L10n.text("Nota al pie")).font(.headline);TextField(L10n.text("Texto de la nota"),text:value(\.note),axis:.vertical).lineLimit(4...12)}
@@ -104,8 +105,6 @@ struct NodeInspector:View {
             Button(L10n.text("Editar celdas en el documento")){session.editor?.editTable(id)}
             Toggle(L10n.text("Fila de encabezado"),isOn:value(\.header));Picker(L10n.text("Estilo"),selection:value(\.tableStyle)){ForEach(["Académico","Simple","Cuadrícula"],id:\.self){Text($0)}}
             ScrollView(.horizontal){Grid(horizontalSpacing:3,verticalSpacing:3){ForEach(node.rowIDs,id:\.self){rid in GridRow{ForEach(node.columnIDs,id:\.self){cid in TextField(L10n.text("Celda"),text:cell(rid,cid)).frame(width:90).accessibilityLabel(L10n.text("Celda de tabla"))}}}}}
-            HStack{Button(L10n.text("+ Fila")){var rows=node.rows;if rows.count<200{rows.append(Array(repeating:"",count:rows.first?.count ?? 2));value(\.rows).wrappedValue=rows}};Button(L10n.text("− Fila")){var rows=node.rows;if rows.count>1{rows.removeLast();value(\.rows).wrappedValue=rows}}}
-            HStack{Button(L10n.text("+ Columna")){if (node.rows.first?.count ?? 0)<12{value(\.rows).wrappedValue=node.rows.map{$0+[""]}}};Button(L10n.text("− Columna")){if (node.rows.first?.count ?? 0)>1{value(\.rows).wrappedValue=node.rows.map{Array($0.dropLast())}}}}
         }
     }
     private func cell(_ rowID:UUID,_ columnID:UUID)->Binding<String> {
@@ -117,14 +116,14 @@ struct MathPreview:View {
     let math:MathExpression
     var body:some View {
         Group {
-            switch math.operation {
+            if math.structure != nil {Text(math.readable)} else {switch math.operation {
             case .fraction:VStack(spacing:4){Text(math.first);Rectangle().frame(height:1);Text(math.second)}.fixedSize()
             case .root:HStack(spacing:2){Text(L10n.text("√")).font(.system(size:34));Text(math.first).overline()}
             case .power:HStack(alignment:.top,spacing:2){Text(math.first);Text(math.second).font(.caption).offset(y:-4)}
             case .subscripted:HStack(alignment:.bottom,spacing:2){Text(math.first);Text(math.second).font(.caption).offset(y:4)}
             case .sum,.integral:HStack{VStack(spacing:1){Text(math.upper).font(.caption);Text(math.operation == .sum ? "∑" : "∫").font(.system(size:32));Text(math.lower).font(.caption)};Text(math.first)}
             case .text:Text(math.first)
-            }
+            }}
         }.font(.system(size:21,design:.serif)).accessibilityLabel(math.readable)
     }
 }

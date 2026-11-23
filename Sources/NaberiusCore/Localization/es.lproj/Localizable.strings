@@ -672,3 +672,188 @@
 "√" = "√";
 "⌘-clic en el PDF: mostrar el párrafo en el editor." = "⌘-clic en el PDF: mostrar el párrafo en el editor.";
 "⚠ Destino no encontrado" = "⚠ Destino no encontrado";
+
+"Resumen / Abstract" = "Resumen / Abstract";
+
+"Resumen / Abstract…" = "Resumen / Abstract…";
+
+"Editar resumen" = "Editar resumen";
+
+"Editar el resumen del documento" = "Editar el resumen del documento";
+
+"El resumen se conserva con el documento. La plantilla determina su presentación en el PDF." = "El resumen se conserva con el documento. La plantilla determina su presentación en el PDF.";
+
+"La plantilla no tiene un campo de resumen detectado. El texto se conserva en el documento, pero no se incorpora al PDF de esta plantilla." = "La plantilla no tiene un campo de resumen detectado. El texto se conserva en el documento, pero no se incorpora al PDF de esta plantilla.";
+
+"Ampliar…" = "Ampliar…";
+
+"Esta plantilla presenta el resumen en un solo párrafo. Los saltos se conservan en el documento." = "Esta plantilla presenta el resumen en un solo párrafo. Los saltos se conservan en el documento.";
+
+"Expresión" = "Expresión";
+
+"Matriz" = "Matriz";
+
+"La ecuación tiene una estructura inválida o supera los límites de tamaño y anidación." = "La ecuación tiene una estructura inválida o supera los límites de tamaño y anidación.";
+
+"Numerador" = "Numerador";
+
+"Denominador" = "Denominador";
+
+"Radicando" = "Radicando";
+
+"Base" = "Base";
+
+"Variable" = "Variable";
+
+"Término %@" = "Término %@";
+
+"Insertar fila" = "Insertar fila";
+
+"Mover fila" = "Mover fila";
+
+"Insertar columna" = "Insertar columna";
+
+"Mover columna" = "Mover columna";
+
+"No se puede modificar esa fila o columna. El encabezado permanece primero y la tabla debe conservar al menos una fila y una columna." = "No se puede modificar esa fila o columna. El encabezado permanece primero y la tabla debe conservar al menos una fila y una columna.";
+
+"Subir nivel" = "Subir nivel";
+
+"Parte anterior" = "Parte anterior";
+
+"Parte siguiente" = "Parte siguiente";
+
+"Selecciona una parte de la fórmula para editarla o añadir una estructura." = "Selecciona una parte de la fórmula para editarla o añadir una estructura.";
+
+"Añadir estructura" = "Añadir estructura";
+
+"Añadir término" = "Añadir término";
+
+"Vaciar parte" = "Vaciar parte";
+
+"Prueba actualizada" = "Prueba actualizada";
+
+"Tab / ⇧Tab: cambiar de parte · Esc: volver al documento" = "Tab / ⇧Tab: cambiar de parte · Esc: volver al documento";
+
+"Expresión completa" = "Expresión completa";
+
+"Tab: siguiente celda · ⌘V: pegar rango · ⌘⌃ y flechas: mover · Esc: terminar" = "Tab: siguiente celda · ⌘V: pegar rango · ⌘⌃ y flechas: mover · Esc: terminar";
+
+"Tabla %@ · fila %@, columna %@" = "Tabla %@ · fila %@, columna %@";
+
+"Acciones sobre la fila activa. El encabezado permanece primero." = "Acciones sobre la fila activa. El encabezado permanece primero.";
+
+"Acciones sobre la columna activa. Arrastra su encabezado para moverla." = "Acciones sobre la columna activa. Arrastra su encabezado para moverla.";
+
+"Arrastra el número para mover la fila." = "Arrastra el número para mover la fila.";
+
+"Filas" = "Filas";
+
+"Insertar fila antes" = "Insertar fila antes";
+
+"Insertar fila después" = "Insertar fila después";
+
+"Eliminar fila activa" = "Eliminar fila activa";
+
+"Mover fila arriba" = "Mover fila arriba";
+
+"Mover fila abajo" = "Mover fila abajo";
+
+"Insertar columna antes" = "Insertar columna antes";
+
+"Insertar columna después" = "Insertar columna después";
+
+"Eliminar columna activa" = "Eliminar columna activa";
+
+"Mover columna a la izquierda" = "Mover columna a la izquierda";
+
+"Mover columna a la derecha" = "Mover columna a la derecha";
+
+"Cortar" = "Cortar";
+
+"Copiar" = "Copiar";
+
+"Pegar" = "Pegar";
+
+"La ecuación requiere el formato de documento actualizado." = "La ecuación requiere el formato de documento actualizado.";
+
+"Editar ecuación en el documento" = "Editar ecuación en el documento";
+
+"Símbolos" = "Símbolos";
+
+"Líneas alineadas" = "Líneas alineadas";
+
+"Lado izquierdo · fila %@" = "Lado izquierdo · fila %@";
+
+"Lado derecho · fila %@" = "Lado derecho · fila %@";
+
+"La tabla contiene identificadores duplicados en filas o columnas." = "La tabla contiene identificadores duplicados en filas o columnas.";
+
+"Faltan fuentes de LaTeX en la caché local (%@). En Configuración → Composición, pulsa «Componer y permitir descarga de paquetes» para preparar la fuente de la plantilla." = "Faltan fuentes de LaTeX en la caché local (%@). En Configuración → Composición, pulsa «Componer y permitir descarga de paquetes» para preparar la fuente de la plantilla.";
+
+"Abre un documento para preparar los recursos de su plantilla." = "Abre un documento para preparar los recursos de su plantilla.";
+"Esta preparación utiliza conexión a Internet y guarda los recursos en este Mac." = "Esta preparación utiliza conexión a Internet y guarda los recursos en este Mac.";
+"La preparación no terminó. Puedes volver a intentarlo." = "La preparación no terminó. Puedes volver a intentarlo.";
+"Prepara las fuentes y los paquetes del documento abierto para componer después sin conexión." = "Prepara las fuentes y los paquetes del documento abierto para componer después sin conexión.";
+"Preparando recursos de LaTeX…" = "Preparando recursos de LaTeX…";
+"Preparar recursos de LaTeX" = "Preparar recursos de LaTeX";
+"Preparar recursos…" = "Preparar recursos…";
+"Preparar y reintentar" = "Preparar y reintentar";
+"Recursos del documento" = "Recursos del documento";
+"Recursos preparados. PDF verificado sin conexión." = "Recursos preparados. PDF verificado sin conexión.";
+"Tectonic descargará los paquetes y las fuentes que necesiten este documento y las estructuras matemáticas habituales de su plantilla. Después comprobará el PDF sin conexión." = "Tectonic descargará los paquetes y las fuentes que necesiten este documento y las estructuras matemáticas habituales de su plantilla. Después comprobará el PDF sin conexión.";
+"Verificando el PDF sin conexión…" = "Verificando el PDF sin conexión…";
+
+"Faltan fuentes de LaTeX en la caché local (%@). En Configuración → Composición, pulsa «Preparar recursos…» para preparar la fuente de la plantilla." = "Faltan fuentes de LaTeX en la caché local (%@). En Configuración → Composición, pulsa «Preparar recursos…» para preparar la fuente de la plantilla.";
+
+"Faltan paquetes o fuentes de LaTeX en la caché local. Prepáralos desde Configuración → Composición con «Preparar recursos…». Puedes seguir escribiendo y guardando." = "Faltan paquetes o fuentes de LaTeX en la caché local. Prepáralos desde Configuración → Composición con «Preparar recursos…». Puedes seguir escribiendo y guardando.";
+
+"Objeto ausente" = "Objeto ausente";
+"Este párrafo apunta a un objeto que ya no está en el documento." = "Este párrafo apunta a un objeto que ya no está en el documento.";
+"Referencia cruzada sin destino" = "Referencia cruzada sin destino";
+"Elige un título, figura, tabla o ecuación disponible en las propiedades del objeto." = "Elige un título, figura, tabla o ecuación disponible en las propiedades del objeto.";
+"Cita con referencias ausentes" = "Cita con referencias ausentes";
+"Selecciona de nuevo las fuentes de esta cita desde sus propiedades." = "Selecciona de nuevo las fuentes de esta cita desde sus propiedades.";
+"Imagen ausente" = "Imagen ausente";
+"Vuelve a elegir el archivo de esta figura desde sus propiedades." = "Vuelve a elegir el archivo de esta figura desde sus propiedades.";
+"título" = "título";
+"revista / libro / actas" = "revista / libro / actas";
+"editorial / institución" = "editorial / institución";
+"Datos bibliográficos por revisar" = "Datos bibliográficos por revisar";
+"%@ · Comprueba: %@. Algunas fuentes pueden omitir estos datos legítimamente." = "%@ · Comprueba: %@. Algunas fuentes pueden omitir estos datos legítimamente.";
+"Posible referencia duplicada" = "Posible referencia duplicada";
+"«%@» coincide con «%@». Compara ambos registros antes de eliminar alguno." = "«%@» coincide con «%@». Compara ambos registros antes de eliminar alguno.";
+"Contenido que desborda" = "Contenido que desborda";
+"LaTeX detectó contenido que excede el espacio disponible. Revisa el ancho de texto, tabla o fórmula en el PDF." = "LaTeX detectó contenido que excede el espacio disponible. Revisa el ancho de texto, tabla o fórmula en el PDF.";
+"Referencia o cita sin resolver en LaTeX" = "Referencia o cita sin resolver en LaTeX";
+"Comprueba el destino o los datos bibliográficos. Consulta el registro si el aviso procede de la plantilla." = "Comprueba el destino o los datos bibliográficos. Consulta el registro si el aviso procede de la plantilla.";
+"Glifo ausente" = "Glifo ausente";
+"La fuente no pudo representar un carácter. Revisa el símbolo y los recursos tipográficos de la plantilla." = "La fuente no pudo representar un carácter. Revisa el símbolo y los recursos tipográficos de la plantilla.";
+"Recurso de LaTeX ausente" = "Recurso de LaTeX ausente";
+"Consulta el nombre del archivo o fuente en el registro. Los recursos de la plantilla pueden requerir preparación explícita." = "Consulta el nombre del archivo o fuente en el registro. Los recursos de la plantilla pueden requerir preparación explícita.";
+"Error de composición" = "Error de composición";
+"LaTeX no pudo completar esta composición. Revisa el registro y conserva el último PDF válido mientras corriges el documento." = "LaTeX no pudo completar esta composición. Revisa el registro y conserva el último PDF válido mientras corriges el documento.";
+"Revisar documento" = "Revisar documento";
+"Volver a revisar" = "Volver a revisar";
+"Cerrar revisión" = "Cerrar revisión";
+"Versión %@ · reglas locales" = "Versión %@ · reglas locales";
+"Hay cambios. Vuelve a revisar." = "Hay cambios. Vuelve a revisar.";
+"Resultados anteriores" = "Resultados anteriores";
+"Sin incidencias en estas comprobaciones." = "Sin incidencias en estas comprobaciones.";
+"Comprobando el documento…" = "Comprobando el documento…";
+"Versión %@ · composición LaTeX" = "Versión %@ · composición LaTeX";
+"PDF anterior a los cambios. Actualízalo para verificar." = "PDF anterior a los cambios. Actualízalo para verificar.";
+"Sin avisos reconocidos en el registro." = "Sin avisos reconocidos en el registro.";
+"Actualiza el PDF para comprobar la composición." = "Actualiza el PDF para comprobar la composición.";
+"Última composición" = "Última composición";
+"Este aviso corresponde a una versión anterior. Vuelve a comprobar antes de localizarlo." = "Este aviso corresponde a una versión anterior. Vuelve a comprobar antes de localizarlo.";
+"No hay una ubicación editable comprobada para este aviso." = "No hay una ubicación editable comprobada para este aviso.";
+"Selecciona un aviso" = "Selecciona un aviso";
+"Localiza su origen, corrige el documento y vuelve a comprobar. La revisión usa reglas locales; no modifica ni fusiona tus datos." = "Localiza su origen, corrige el documento y vuelve a comprobar. La revisión usa reglas locales; no modifica ni fusiona tus datos.";
+"Ver registro de composición" = "Ver registro de composición";
+"Editar referencia…" = "Editar referencia…";
+"Localizar en el documento" = "Localizar en el documento";
+"Revisar documento…" = "Revisar documento…";
+
+"Avisos de importación bibliográfica" = "Avisos de importación bibliográfica";
+"Estos avisos describen la importación original. Comprueba los datos actuales y los campos conservados en el registro." = "Estos avisos describen la importación original. Comprueba los datos actuales y los campos conservados en el registro.";

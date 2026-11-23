@@ -1,6 +1,12 @@
-# Estado de requisitos — 0.7.0
+# Estado de requisitos — 0.9.0 (local)
 
 Esta matriz usa «implementado» para la capacidad presente y «parcial / pendiente» cuando no cubre todavía el alcance completo. TESTING.md contiene la evidencia ejecutada; implementado no significa auditado en todas sus variantes. P1/P2 se conservan como hoja de ruta, salvo funciones básicas que se hayan incorporado. La revisión 0.2.0 y su evidencia están en TYPESETTING.md; las capturas/ensayos acotados no sustituyen la auditoría completa con VoiceOver.
+
+Corrección local 0.7.1: acceso directo a Resumen / Abstract desde Documento y la barra principal, edición amplia y variantes por idioma detectadas. Propiedades muestra el documento aunque hubiese un objeto seleccionado. Las macros de resumen se exportan en un párrafo sin perder los saltos almacenados en `.nab`. Se comprobaron guardado/reapertura y PDF MECS; evidencia en TESTING. Los lotes 1 y 2 del [plan de mejoras](IMPROVEMENT_PLAN.md) añaden edición de ecuaciones y tablas en contexto. El PDF ajusta las fórmulas anchas a su columna y conserva la numeración. Desde 0.8.1 la página editable sigue las dos columnas de la plantilla en Escritura y Editor + PDF.
+
+La entrega local 0.8.2 añade ajuste de páginas al borrar contenido, restauración de selección y pruebas de deshacer/reapertura entre columnas. La preparación de LaTeX se ofrece desde sus errores y Configuración, prueba las fórmulas habituales de la plantilla y verifica el PDF sin conexión. La detección reconoce el Tectonic del runtime actual de Codex. El gesto físico de arrastre y la inspección visual final siguen pendientes por el bloqueo de CUA descrito en TESTING.
+
+La entrega local 0.9.0 incorpora «Revisar documento»: comprobaciones locales, posibles duplicados y datos bibliográficos por revisar, avisos de la última composición con origen y versión, navegación comprobada y edición bibliográfica desde el panel. Los avisos anteriores se marcan al editar; un fallo conserva el último PDF válido. Alcance y límites en [DOCUMENT_REVIEW.md](DOCUMENT_REVIEW.md).
 
 | Código | Prioridad | Estado de esta entrega |
 | --- | --- | --- |
@@ -23,7 +29,7 @@ Esta matriz usa «implementado» para la capacidad presente y «parcial / pendie
 | PRO-02 | P1 | Pendiente / alcance posterior. |
 | PRO-03 | P1 | Pendiente / alcance posterior. |
 | PRO-04 | P1 | Pendiente / alcance posterior. |
-| ED-01 | P0 | Implementado para tablas: doble clic, cuadrícula nativa en el documento y navegación por teclado; otras propiedades siguen en inspector. |
+| ED-01 | P0 | Implementado para tablas y ecuaciones: doble clic en el documento y navegación por teclado. Las propiedades del objeto siguen en el inspector. |
 | ED-02 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | ED-03 | P0 | Implementado: páginas orientativas según papel y navegación; PDF con navegación de páginas finales y zoom propio. |
 | ED-04 | P0 | Implementado; consultar evidencia en TESTING.md. |
@@ -64,7 +70,7 @@ Esta matriz usa «implementado» para la capacidad presente y «parcial / pendie
 | ORT-06 | P2 | Pendiente / alcance posterior. |
 | ORT-07 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | TAB-01 | P0 | Implementado: cuadrícula visual y controles de filas/columnas. |
-| TAB-02 | P0 | Implementado: cuadrícula nativa en el documento, Tab/⇧Tab/Intro/Esc, filas/columnas y deshacer por celda. |
+| TAB-02 | P0 | Implementado: cuadrícula nativa, Tab/⇧Tab/Intro/Esc y acciones sobre la fila o columna activa. Incluye reordenar y deshacer. |
 | TAB-03 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | TAB-04 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | TAB-05 | P0 | Implementado: académico, simple y cuadrícula con reglas distintas en LaTeX; tabularx ajusta tablas cortas y longtable distribuye las extensas con encabezados repetidos. |
@@ -77,17 +83,17 @@ Esta matriz usa «implementado» para la capacidad presente y «parcial / pendie
 | FIG-05 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | FIG-06 | P1 | Pendiente / alcance posterior. |
 | FIG-07 | P2 | Pendiente / alcance posterior. |
-| EQ-01 | P0 | Implementado para estructuras básicas: editor visual y prueba real de Tectonic en inspector/lienzo; anidación avanzada es posterior. |
+| EQ-01 | P0 | Implementado: editor visual junto a la fórmula, estructuras anidadas y prueba de Tectonic bajo demanda. |
 | EQ-02 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | EQ-03 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | EQ-04 | P0 | Implementado; consultar evidencia en TESTING.md. |
-| EQ-05 | P1 | Pendiente / alcance posterior. |
+| EQ-05 | P1 | Implementado: matrices y líneas alineadas editables, símbolos y exportación LaTeX. |
 | EQ-06 | P1 | Pendiente / alcance posterior. |
 | INS-01 | P0 | Implementado: enlace, nota, cita extensa, salto de página y separador semántico. |
 | INS-02 | P1 | Implementado: índice, listas de figuras y tablas y anexos. Numeración derivada del documento y páginas definitivas en LaTeX; schema 4 para las listas nuevas. |
 | INS-03 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | INS-04 | P0 | Implementado; consultar evidencia en TESTING.md. |
-| INS-05 | P0 | Implementado; consultar evidencia en TESTING.md. |
+| INS-05 | P0 | Implementado: advertencia de destino ausente y navegación al objeto desde Revisar documento; incluye invalidación tras editar. |
 | PL-01 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | PL-02 | P0 | Implementado: siete entradas integradas, incluido artículo en dos columnas; clases reales article/report/book/letter con evidencia de composición. |
 | PL-03 | P0 | Implementado; consultar evidencia en TESTING.md. |
@@ -114,7 +120,7 @@ Esta matriz usa «implementado» para la capacidad presente y «parcial / pendie
 | REF-03 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | REF-04 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | REF-05 | P0 | Implementado; consultar evidencia en TESTING.md. |
-| REF-06 | P1 | Pendiente / alcance posterior. |
+| REF-06 | P1 | Parcial: posibles duplicados por DOI o título/autores/año en la revisión local. Colecciones, etiquetas y filtros avanzados pendientes. |
 | REF-07 | P0 | Implementado; consultar evidencia en TESTING.md. |
 | REF-08 | P0 | Implementado con límites: revisión previa, @string, concatenación, herencia y metadata original conservada en .nab/CSL-JSON; campos no interpretados advertidos. Ver BIBLIOGRAPHY.md. |
 | REF-09 | P1 | Pendiente / alcance posterior. |

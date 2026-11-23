@@ -19,7 +19,10 @@ extension LaTeXTemplatePackage {
             guard value != field.plainValue else{return nil}
             if field.macro=="thanks",value.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty,
                let call=TeXTemplate.calls(plan.prefix).first(where:{$0.name=="thanks" && $0.arguments.first==field.range}) {return (call.range,"")}
-            let replacement=field.id.hasSuffix(".environment") && field.macro.lowercased().contains("keywords") && field.original.contains("\\item") ? "\n"+value.components(separatedBy:CharacterSet(charactersIn:",;")).map{$0.trimmingCharacters(in:.whitespacesAndNewlines)}.filter{!$0.isEmpty}.map{"\\item "+LaTeX.bodyText($0)}.joined(separator:"\n")+"\n" : LaTeX.bodyText(value)
+            // A non-long editorial macro cannot scan literal paragraph breaks in its argument.
+            // Keep the original document text; normalize only this macro argument on export.
+            let text=field.isSingleParagraphAbstract ? value.split(whereSeparator: \.isNewline).map{$0.trimmingCharacters(in:.whitespaces)}.filter{!$0.isEmpty}.joined(separator:" ") : value
+            let replacement=field.id.hasSuffix(".environment") && field.macro.lowercased().contains("keywords") && field.original.contains("\\item") ? "\n"+value.components(separatedBy:CharacterSet(charactersIn:",;")).map{$0.trimmingCharacters(in:.whitespacesAndNewlines)}.filter{!$0.isEmpty}.map{"\\item "+LaTeX.bodyText($0)}.joined(separator:"\n")+"\n" : LaTeX.bodyText(text)
             return (field.range,replacement)
         }
         return TeXTemplate.replacing(plan.prefix,edits)
@@ -40,7 +43,8 @@ extension LaTeXTemplatePackage {
         guard let begin=TeXTemplate.calls(header).first(where:{$0.name=="begin" && TeXTemplate.value($0,in:header)=="document"}) else{return header}
         let packages=["graphicx","amsmath","amssymb","tabularx","booktabs","longtable","hyperref"]
         let additions="\n% Naberius semantic objects; the editorial class retains page and font settings.\n\\makeatletter\n"+packages.map{"\\@ifpackageloaded{\($0)}{}{\\RequirePackage{\($0)}}"}.joined(separator:"\n")+"\n\\makeatother\n"
-        header=TeXTemplate.replacing(header,[(NSRange(location:begin.range.location,length:0),additions)])
+        let math=document.nodes.contains(where:{$0.kind == .equation}) ? LaTeX.fitMathDefinition+"\n" : ""
+        header=TeXTemplate.replacing(header,[(NSRange(location:begin.range.location,length:0),additions+math)])
         if !plan.hasClassStyle && !plan.dependencies.contains("biblatex") && plan.bibliographyBackend=="bibtex" {
             let style=plan.bibliographyStyles.first.map{(($0 as NSString).lastPathComponent as NSString).deletingPathExtension} ?? "plain"
             header += "\n\\bibliographystyle{\(style)}\n"

@@ -40,17 +40,15 @@ public enum MathOperation: String, Codable, CaseIterable, Sendable {
     public var label:String {switch self {case .text:L10n.text("Símbolos / texto");case .fraction:L10n.text("Fracción");case .root:L10n.text("Raíz");case .power:L10n.text("Exponente");case .subscripted:L10n.text("Subíndice");case .sum:L10n.text("Sumatoria");case .integral:L10n.text("Integral")}}
 }
 public struct MathExpression: Codable, Equatable, Hashable, Sendable {
+    public var structure:MathTerm?
     public var operation: MathOperation = .text
     public var first = "x"
     public var second = "2"
     public var lower = "i=1"
     public var upper = "n"
     public init() {}
-    public var readable: String { switch operation {
-    case .text: first; case .fraction: "(\(first)) / (\(second))"; case .root: "√(\(first))"
-    case .power: "\(first)^(\(second))"; case .subscripted: "\(first)_(\(second))"
-    case .sum: "∑ [\(lower)…\(upper)] \(first)"; case .integral: "∫ [\(lower)…\(upper)] \(first) d\(second)"
-    }}
+    public var readable:String {root.readable}
+
 }
 public struct AcademicNode: Codable, Equatable, Identifiable, Sendable {
     public var id = UUID()
@@ -205,6 +203,7 @@ public struct NabDocument: Codable, Equatable, Identifiable, Sendable {
     public var modified = Date()
     public init(template: DocumentTemplate = DocumentTemplate.builtins[0]) { self.template = template;schemaVersion=minimumSchemaVersion }
     public var minimumSchemaVersion:Int {
+        if nodes.contains(where:{$0.math.structure != nil}) {return 5}
         if nodes.contains(where:{$0.kind == .figureList || $0.kind == .tableList}) {return 4}
         return template.effectiveLayout.needsSchemaThree ? 3 : (template.package==nil ? 1 : 2)
     }

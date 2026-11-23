@@ -46,7 +46,7 @@ struct AppCommands:Commands {
             }.disabled(session.showProof || session.document == nil)
         }
         CommandMenu(L10n.text("Insertar")) { InsertMenu(session:session).disabled(session.showProof || session.document == nil) }
-        CommandMenu(L10n.text("Documento")) { Button(L10n.text("Propiedades")) { session.inspector.toggle() }; Button(L10n.text("Aplicar plantilla…")) { session.sheet = .templates }; Divider(); Button(L10n.text("Editor junto al PDF")){session.setEditorMode(.combined)};Button(L10n.text("Vista previa PDF")) { session.openProof() };Button(L10n.text("Actualizar PDF")){session.compile()}.keyboardShortcut("r",modifiers:[.command,.shift]).disabled(session.document==nil || session.compiling); Button(L10n.text("Exportar proyecto LaTeX…")) { session.exportProject() };Divider();Button(L10n.text("Localizar selección en el PDF")){session.locateSelectionInPDF()}.keyboardShortcut("j",modifiers:[.command,.option]).disabled(session.document==nil || session.synchronizing) }
+        CommandMenu(L10n.text("Documento")) { Button(L10n.text("Revisar documento…")){session.showDocumentReview()}.disabled(session.document==nil); Button(L10n.text("Propiedades")) { session.showDocumentProperties() }; Button(L10n.text("Resumen / Abstract…")) { session.showAbstractEditor() }.disabled(session.document==nil); Button(L10n.text("Aplicar plantilla…")) { session.sheet = .templates }; Divider(); Button(L10n.text("Editor junto al PDF")){session.setEditorMode(.combined)};Button(L10n.text("Vista previa PDF")) { session.openProof() };Button(L10n.text("Actualizar PDF")){session.compile()}.keyboardShortcut("r",modifiers:[.command,.shift]).disabled(session.document==nil || session.compiling); Button(L10n.text("Exportar proyecto LaTeX…")) { session.exportProject() };Divider();Button(L10n.text("Localizar selección en el PDF")){session.locateSelectionInPDF()}.keyboardShortcut("j",modifiers:[.command,.option]).disabled(session.document==nil || session.synchronizing) }
         CommandMenu(L10n.text("Referencias")) { Button(L10n.text("Insertar cita…")) { session.sheet = .citation }.disabled(session.showProof); Button(L10n.text("Biblioteca…")) { session.sheet = .library }; Button(L10n.text("Importar bibliografía…")) { session.importReferences() }; Divider(); Button(L10n.text("Exportar BibTeX…")) { session.exportBibliography(csl:false) }; Button(L10n.text("Exportar CSL-JSON…")) { session.exportBibliography(csl:true) } }
         CommandGroup(after:.toolbar) { Button(L10n.text("Páginas / continuo")) { session.pageMode.toggle() }; Button(L10n.text("Modo concentración")) { session.focusMode.toggle() }.keyboardShortcut("f",modifiers:[.command,.shift]); Button(L10n.text("Mostrar inspector")) { session.inspector.toggle() } }
         CommandGroup(replacing:.help) {
@@ -78,7 +78,7 @@ struct InsertMenu:View {
     var body:some View {
         Button(L10n.text("Tabla…")) { session.sheet = .insert }
         Button(L10n.text("Figura desde archivo…")) { session.importFigure() }
-        Button(L10n.text("Ecuación visual…")) { var n=AcademicNode(.equation);n.numbered=true;session.insert(n) }
+        Button(L10n.text("Ecuación visual…")) { var n=AcademicNode(.equation);n.numbered=true;session.insert(n);session.editor?.editEquation(n.id) }
         Divider(); Button(L10n.text("Enlace…")) { session.sheet = .link }
         Button(L10n.text("Nota al pie")) { var n=AcademicNode(.footnote);n.note=L10n.text("Escribe la nota en el inspector");session.insert(n) }
         Button(L10n.text("Referencia cruzada…")) { session.sheet = .reference }

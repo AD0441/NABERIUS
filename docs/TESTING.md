@@ -165,3 +165,65 @@ Se mantiene el diagnóstico de requisitos de 0.5.0 como evidencia histórica. Pa
 Las pruebas de sesión inyectan servicios independientes para comprobar selección correcta, contenido e historial intactos, bloqueo del PDF desactualizado, rechazo de un resultado de otra revisión o documento y sustitución del mapa al recomponer. La prueba PDFKit existente conserva ajuste a ventana y zoom manual; se prueba también la conversión entre coordenadas de SyncTeX y PDFKit.
 
 En la app instalada se seleccionó el párrafo «El editor conserva la estructura…» y se localizó en el PDF con ⌥⌘J. Un ⌘-clic en «Resultados de ejemplo» seleccionó ese título en el editor. Con Automático desactivado, se añadió texto al ejemplo y se confirmó el bloqueo de los saltos; tras Actualizar, el PDF incluyó el texto y la localización volvió a funcionar. Desde el modo PDF, un ⌘-clic abrió Editor + PDF con el párrafo correcto seleccionado. Se deshizo la edición de prueba y se restauró Automático. Las capturas [ida](screenshots/synctex-forward-0.7.jpg) y [vuelta](screenshots/synctex-inverse-0.7.jpg) son de la ventana real en claro. No se certifican todas las clases, páginas rotadas, anchura mínima ni accesibilidad integral.
+
+
+## Corrección local 0.7.1 — 4 de noviembre de 2026
+
+Se añadieron siete pruebas Swift Testing de resumen, con variantes para macro/entorno y documento integrado/editorial. La batería final con `NABERIUS_COMPOSE=1 NABERIUS_BUILD_DIR=/tmp/naberius-build ./script/test.sh` pasó **115 pruebas: 77 del núcleo y 38 de la aplicación**. Registro en `test-results-0.7.1.txt`. Las nuevas composiciones del abstract usan `allowNetwork:false` y verifican el texto extraído del PDF, además de conservar el documento tras codificar/reabrir `.nab`.
+
+Cobertura nueva: acceso al resumen con un objeto seleccionado o PDF visible; apertura real de Propiedades del documento; deshacer/rehacer; acentos, símbolos y saltos; sustitución de macro y entorno originales; independencia de resúmenes en inglés/francés; conservación explícita de un resumen sin correspondencia en la plantilla; rechazo de una edición dirigida a un campo inexistente. Una macro sintética no larga comprueba con Tectonic que los saltos se normalizan únicamente en la salida y permanecen en el `.nab`.
+
+La primera ejecución de las pruebas nuevas detectó una preparación incorrecta del UndoManager del test: con agrupación automática deshabilitada se registraba una acción sin abrir un grupo. Se corrigió el fixture y las ejecuciones posteriores pasaron. No se atribuye ese fallo al uso normal de la app.
+
+La comprobación de interfaz se realizó en la instalación de `/Applications/Naberius.app`, sobre un documento nuevo con la plantilla MECS ya instalada. Se abrió Resumen desde la barra, se sustituyó el texto por dos párrafos sintéticos y se guardó mediante el panel nativo en `/private/tmp/Naberius-0.7.1-Abstract-UI.nab`. La prueba encontró que la macro original de MECS rechaza párrafos literales. Tras corregir su generación, se reinstaló, reabrió la copia guardada y se accedió desde Documento → Resumen / Abstract…. Se confirmaron ambos párrafos, la explicación de presentación en un párrafo y el estado «PDF actualizado» con el texto nuevo visible en el PDF editorial. No se editaron documentos existentes del usuario. Los originales editoriales no se redistribuyen con esta evidencia.
+
+El empaquetado final usa 0.7.1/build 9. Se verificó la firma ad hoc estricta de la extracción del ZIP y de ambas instalaciones (`/Applications` y `~/Applications`); las copias anteriores se respaldaron en una carpeta temporal. SHA-256 de `dist/Naberius.zip`: `9b1ee107c65b0f860442f7573b3c0924fa92594baae2a30ea2c2a287ace00653`. No hay notarización ni publicación de esta corrección en GitHub.
+
+La revisión visual acredita el flujo descrito en apariencia clara, no una auditoría completa de accesibilidad ni de todas las plantillas. Los lotes de ecuaciones, tablas, diagnósticos y otras mejoras quedan pendientes en IMPROVEMENT_PLAN.md.
+
+## Ecuaciones y tablas 0.8.0 (5 de noviembre de 2026)
+
+La batería final `NABERIUS_COMPOSE=1 NABERIUS_BUILD_DIR=/tmp/naberius-build ./script/test.sh` pasó **134 pruebas** (92 de núcleo y 42 de aplicación). El registro local queda en `test-results-0.8.0.txt`. Las pruebas nuevas de fórmulas usan Tectonic con la caché local. Cubren fórmulas anidadas, matrices, líneas alineadas, integrales sin límites, preservación del esquema anterior, recuperación y referencias al copiar. El caso de tablas cubre conservar identificadores, ordenar, pegar después de un movimiento, deshacer y rechazar identificadores duplicados.
+
+Una matriz de diez columnas reproducía un desborde de 168,83 pt en TeX. Tras la corrección se comprobó, con una plantilla integrada y una clase editorial sintética, que las matrices en bloque y en línea caben en la columna activa. Se verificaron los extremos y el número de la ecuación por sus coordenadas en el PDF, además del flujo de texto a la segunda columna. La prueba individual conserva la última celda de una matriz de diez columnas y TextKit ajusta la representación a un lienzo estrecho.
+
+En la aplicación instalada se editó un numerador dentro de una matriz, se usaron Tab y ⇧Tab, y se guardó y reabrió la copia sintética. La prueba individual indicó «Prueba actualizada» con los recursos locales. En una tabla se verificó que el clic activa la celda y que ⌘⌃↑ mueve su fila, conservando la selección y el encabezado. El arrastre de filas y columnas quedó sin confirmar en la sesión de control de pantalla. En «Editor + PDF» se comprobó la vista de escritura a ancho de columna y la composición de las matrices en la primera columna con la segunda ocupada por texto. Las capturas de desarrollo en Claro y Oscuro muestran la matriz compuesta en el lienzo.
+
+Se verificó la firma ad hoc estricta del ZIP extraído y de las dos instalaciones locales (0.8.0, build 10). SHA-256 de `dist/Naberius.zip` `b59322fdc756156d5f96d18ce3544e1b6654d22f78989144bd343a88cf18cc6a`.
+
+
+## Página editable de dos columnas 0.8.1 (5 de noviembre de 2026)
+
+Pasaron **135 pruebas** con `NABERIUS_COMPOSE=1 NABERIUS_BUILD_DIR=/tmp/naberius-build ./script/test.sh` (92 de núcleo y 43 de aplicación). La nueva prueba de AppKit verifica el flujo entre dos columnas, la edición en la segunda, la selección compartida y la navegación a otra página. En el binario instalado se comprobó la presencia de ambas columnas en Escritura y Editor + PDF, junto al resultado de LaTeX.
+
+Se reprodujo el aviso `Could not locate a virtual/physical font for TFM "zptmcm7y"` con el símbolo ≤ y la clase IJISA original. Una preparación explícita de Tectonic incorporó `zptmcm7y.vf` a la caché local. La misma prueba compuso de nuevo con `--only-cached` y la app instalada mostró «PDF actualizado» al abrir la copia editorial guardada. El aviso identifica la fuente y remite al control de preparación en Configuración.
+
+Se verificó la firma ad hoc estricta del ZIP extraído y de ambas instalaciones locales (0.8.1, build 11). SHA-256 del ZIP `16665795a12b152f9f3553ab1779d83334148596757fd96414e43a799e4c5673`.
+
+
+## Estabilidad y recursos 0.8.2 (23 de noviembre de 2026)
+
+La batería con `NABERIUS_COMPOSE=1 NABERIUS_BUILD_DIR=/tmp/naberius-build ./script/test.sh` pasó **144 pruebas** (94 de núcleo y 50 de aplicación). Tras ajustar el texto de recuperación al botón actual, pasaron las siete pruebas de diagnóstico y preparación afectadas. El registro de ambas ejecuciones está en `test-results-0.8.2.txt`.
+
+Las regresiones de AppKit comprueban eliminación de páginas sobrantes, selección compartida, edición en la segunda columna, deshacer/rehacer, ida y vuelta por archivo y alternancia con el lienzo continuo. Una tabla alta conserva el acceso al texto posterior. Los movimientos nativos de columnas mantienen la celda activa y revierten el orden completo en una transacción. Las acciones de fila protegen el encabezado.
+
+La preparación explícita compone el documento con descargas permitidas, prepara en una copia las estructuras matemáticas habituales de la plantilla y su vista previa individual, y vuelve a componer el documento con `allowNetwork:false`. Las pruebas de sesión cubren repetición del botón, error, conservación del último PDF, edición concurrente, cancelación y cambio de documento. Un error de sintaxis o una clase editorial ausente se distingue de los recursos preparables.
+
+Se verificó el flujo real con la copia de prueba IJISA conservada en `.local-template-review`. Generó una página usando solo la caché local tras la preparación, y los bytes del archivo de entrada se conservaron. El motor actual es Tectonic 0.17.0, detectado en el runtime de Codex. La detección antigua apuntaba a un ejecutable que ya no estaba dentro de ChatGPT.
+
+La referencia de interacción sigue el análisis de Typora 1.14.15 documentado en `docs/research/TYPORA_REVIEW.md`, con controles junto al contenido y recuperación desde el aviso. CUA falló antes de iniciar Naberius porque la sesión incluye una raíz escribible con un componente simbólico. Adjuntar la ruta directa del proyecto no eliminó ese error de entorno. La verificación visual actual y el arrastre físico quedan pendientes. La revisión independiente de código corrigió una instrucción que aún mencionaba el botón antiguo. La revisión visual de Impeccable quedó en `recapture` por esa ausencia de capturas.
+
+Se restauró `/Applications/Naberius.app` y se actualizó `~/Applications/Naberius.app` a 0.8.2, build 12. La copia anterior del usuario quedó respaldada en una carpeta temporal. Se verificaron las firmas ad hoc estrictas de ambas instalaciones y del ZIP extraído. SHA-256 de `dist/Naberius.zip` `b35b1e89257c0f069d847400136ad3f0277739f7c818a72fb499132027ba6af7`.
+
+
+## Revisión local — 23 de noviembre de 2026, 0.9.0
+
+La batería completa con `NABERIUS_COMPOSE=1` pasó 101 pruebas de núcleo y 54 de aplicación; la prueba optativa de capturas se omitió en esa ejecución. Después de centralizar la solicitud de edición bibliográfica para cancelarla al cambiar de documento, pasaron nuevamente las siete pruebas del núcleo y cinco de sesión afectadas, incluida una nueva regresión. En total hay 156 pruebas funcionales verificadas. La captura optativa pasó por separado. Los registros completos están en `test-results-0.9.0.txt`.
+
+Las reglas locales comprueban objetos ausentes, referencias cruzadas y citas rotas, imágenes sin recurso, campos bibliográficos acotados y posibles duplicados. Se probaron obras anónimas, autores institucionales y fuentes sin DOI/año, sin exigir datos fabricados. Se conservan ambos registros de un posible duplicado y se identifican los avisos históricos de importación.
+
+Tectonic real reprodujo un desborde y un fallo causado dentro de una ecuación de un bloque generado. Los diagnósticos retuvieron su UUID antes de eliminar temporales; una ubicación de la plantilla principal no se convirtió en un párrafo ficticio. La extracción usa el registro completo antes de acotar el texto conservado en un fallo. Las pruebas de sesión verifican selección del adjunto nativo exacto, invalidación tras editar/deshacer, resultados que terminan después de editar, cancelación al cambiar de documento y conservación del último PDF válido. El guardado de una referencia conserva su identidad y no puede escribir en otro documento.
+
+Se añadieron nueve renders programáticos de NSHostingView en `docs/review`, con su procedencia, tamaños y reproducción en `EVIDENCE.json`. Incluyen claro/oscuro, ventana mínima de 940 × 640 puntos, Editor + PDF, avisos TeX con/sin ubicación, resultados anteriores y formulario bibliográfico. Las capturas de composición usan un fixture sintético declarado; las pruebas de Tectonic real son evidencia separada. El formulario se renderiza a partir de la solicitud producida por la navegación, no como captura de una hoja adjunta mediante interacción física. La revisión independiente de Impeccable terminó en `ship` al alcance de render nativo, revisión estática y pruebas suministradas. No certifica ratón/teclado físicos, presentación real de la hoja ni VoiceOver. El control CUA de esta sesión conserva el bloqueo de raíz simbólica descrito anteriormente.
+
+Se actualizaron `/Applications/Naberius.app` y `~/Applications/Naberius.app` a 0.9.0, build 13, con copias previas en `/tmp/Naberius-090-install-_t_2xnq5`. Las dos firmas ad hoc y el ZIP extraído se verificaron con `codesign --verify --deep --strict`, y los binarios instalados coinciden con el paquete. SHA-256 de `dist/Naberius.zip`: `d3c54ce700bc8c8f9f6ec5991f4c061e6721789b951d7e132d383e3c972118e2`. La verificación se realizó localmente. La publicación del código no implica una nueva descarga empaquetada en GitHub Releases.

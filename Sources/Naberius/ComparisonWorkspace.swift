@@ -6,7 +6,6 @@ import NaberiusCore
 struct ComparisonWorkspace:NSViewRepresentable {
     let session:Session
     let mode:EditorMode
-    let columnWidth:Bool
     @Environment(\.colorScheme) private var colorScheme
 
     func makeCoordinator()->Coordinator {Coordinator()}
@@ -24,7 +23,7 @@ struct ComparisonWorkspace:NSViewRepresentable {
         context.coordinator.proof?.rootView=proofContent
         context.coordinator.configure(split,combined:mode == .combined)
     }
-    private var editorContent:ComparisonEditorPane {ComparisonEditorPane(session:session,columnWidth:columnWidth,scheme:colorScheme)}
+    private var editorContent:ComparisonEditorPane {ComparisonEditorPane(session:session,scheme:colorScheme)}
     private var proofContent:ComparisonProofPane {ComparisonProofPane(session:session,active:mode == .combined,scheme:colorScheme)}
 
     final class Coordinator:NSObject,NSSplitViewDelegate {
@@ -70,11 +69,10 @@ struct ComparisonWorkspace:NSViewRepresentable {
 
 struct ComparisonEditorPane:View {
     @Bindable var session:Session
-    let columnWidth:Bool
     let scheme:ColorScheme
     var body:some View {
         NativeEditor(session:session)
-            .frame(maxWidth:session.pageMode ? (columnWidth && session.document?.template.effectiveLayout.columnCount==2 ? 450 : 780) : .infinity)
+            .frame(maxWidth:session.pageMode ? 780 : .infinity)
             .padding(.horizontal,session.pageMode ? 12 : 0)
             .frame(maxWidth:.infinity,maxHeight:.infinity)
             .environment(\.colorScheme,scheme)

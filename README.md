@@ -6,7 +6,7 @@
   <p>
     <img alt="macOS 14 o posterior" src="https://img.shields.io/badge/macOS-14%2B-183B4A?style=flat-square&amp;logo=apple&amp;logoColor=white">
     <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple_Silicon-arm64-365D72?style=flat-square">
-    <img alt="Versión 0.7.0" src="https://img.shields.io/badge/versi%C3%B3n-0.7.0-58616B?style=flat-square">
+    <img alt="Código 0.9.0" src="https://img.shields.io/badge/c%C3%B3digo-0.9.0-58616B?style=flat-square">
   </p>
   <p><a href="https://github.com/AD0441/NABERIUS/releases/tag/v0.7.0">Descargar 0.7.0</a> · <a href="#qué-nos-diferencia">Ventajas</a> · <a href="#en-uso">En uso</a> · <a href="#empezar">Empezar</a> · <a href="docs/LIMITATIONS.md">Alcance</a> · <a href="https://ko-fi.com/C0C51WQ1T0">Apoyar</a></p>
 </div>
@@ -19,7 +19,9 @@
 
 **Creado por Sebastián Pastén F.** Pertenece a la familia de [METATRON](https://github.com/AD0441/METATRON), [RAZIEL](https://github.com/AD0441/RAZIEL) y [PAIMON](https://github.com/AD0441/PAIMON): herramientas nativas, procesamiento local y apoyo voluntario.
 
-**Versión actual: [Naberius 0.7.0 — versión preliminar para Apple Silicon](https://github.com/AD0441/NABERIUS/releases/tag/v0.7.0).** Añade navegación SyncTeX entre escritura y PDF. Incluye citas narrativas CSL, pegado de rangos en tablas y listas automáticas de figuras y tablas, además de las tres vistas y plantillas editoriales en ZIP. [Descargar la app](https://github.com/AD0441/NABERIUS/releases/download/v0.7.0/Naberius.zip) · [Historial de cambios](CHANGELOG.md).
+**Código actual: Naberius 0.9.0.** Incorpora edición dedicada del resumen, ecuaciones anidadas y matrices, operaciones de tablas desde la celda activa, escritura en dos columnas y el panel local «Revisar documento». Los avisos de composición conservan su versión y permiten localizar un párrafo solo cuando existe una correspondencia comprobada. [Guía de revisión](docs/DOCUMENT_REVIEW.md) · [Pruebas y límites](docs/TESTING.md).
+
+**Última descarga publicada: [Naberius 0.7.0 — versión preliminar para Apple Silicon](https://github.com/AD0441/NABERIUS/releases/tag/v0.7.0).** El código 0.9.0 puede compilarse con las instrucciones de «Empezar»; su paquete actualizado todavía no está publicado en Releases. [Descargar 0.7.0](https://github.com/AD0441/NABERIUS/releases/download/v0.7.0/Naberius.zip) · [Historial de cambios](CHANGELOG.md).
 
 ## Simplicidad con impacto
 

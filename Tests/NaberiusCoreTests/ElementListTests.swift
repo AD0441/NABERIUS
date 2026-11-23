@@ -25,7 +25,7 @@ struct ElementListTests {
         reordered.blocks.swapAt(first,second)
         #expect(reordered.number(of:tables[0].id)==2)
         #expect(try NabArchive.decode(NabArchive.encode(NabDocument())).schemaVersion==1)
-        var future=restored;future.schemaVersion=5
+        var future=restored;future.schemaVersion=NabArchive.latestSchemaVersion+1
         #expect(throws:NabError.self){try NabArchive.validate(future)}
     }
     @Test func `interrupted recovery upgrades an old snapshot when lists are added`()async throws {

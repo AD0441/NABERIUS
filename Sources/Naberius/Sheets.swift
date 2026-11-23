@@ -10,6 +10,8 @@ struct SheetRouter:View {
             HStack{Text(title).font(.title2.weight(.semibold));Spacer();Button(L10n.text("Listo")){dismiss()}.keyboardShortcut(.escape,modifiers:[])}.padding(22)
             Divider()
             Group{switch sheet {
+            case .abstractEditor:AbstractEditorView(session:session)
+            case .resources:LaTeXResourcesView(session:session)
             case .templates:TemplateCatalog(session:session)
             case .library:if session.bibliographyImport != nil {BibliographyImportView(session:session)} else {LibraryView(session:session)}
             case .citation:CitationSheet(session:session)
@@ -19,11 +21,11 @@ struct SheetRouter:View {
             case .about:AboutView()
             case .export:ExportView(session:session)
             case .recovery:RecoveryView(session:session)
-            case .diagnostic:ScrollView{if let failure=session.failedComposition {VStack(alignment:.leading,spacing:14){Text(failure.summary).font(.callout);Text(L10n.text("Motor: ")+failure.engine.path).font(.caption);Text(failure.log.isEmpty ? L10n.text("El proceso terminó sin generar un registro.") : failure.log).font(.system(size:11,design:.monospaced))}.frame(maxWidth:.infinity,alignment:.leading).padding(22).textSelection(.enabled)} else {Text(session.previewIssue ?? L10n.text("No hay un registro de composición disponible.")).padding(22).textSelection(.enabled)}}
+            case .diagnostic:ScrollView{if let failure=session.failedComposition {VStack(alignment:.leading,spacing:14){Text(failure.summary).font(.callout);LaTeXRecoveryAction(session:session);Text(L10n.text("Motor: ")+failure.engine.path).font(.caption);Text(failure.log.isEmpty ? L10n.text("El proceso terminó sin generar un registro.") : failure.log).font(.system(size:11,design:.monospaced))}.frame(maxWidth:.infinity,alignment:.leading).padding(22).textSelection(.enabled)} else {Text(session.previewIssue ?? L10n.text("No hay un registro de composición disponible.")).padding(22).textSelection(.enabled)}}
             }}.frame(maxWidth:.infinity,maxHeight:.infinity)
         }.frame(width:sheet == .export ? 900 : 700,height:sheet == .export ? 720 : 570).tint(Brand.accent)
     }
-    private var title:String {switch sheet{case .templates:L10n.text("Plantillas");case .library:session.bibliographyImport != nil ? L10n.text("Revisar importación") : L10n.text("Biblioteca");case .citation:L10n.text("Insertar cita");case .insert:L10n.text("Insertar tabla");case .link:L10n.text("Insertar enlace");case .reference:L10n.text("Referencia cruzada");case .about:L10n.text("Acerca de Naberius");case .export:L10n.text("Vista previa PDF");case .recovery:L10n.text("Recuperar documentos");case .diagnostic:L10n.text("Detalles de LaTeX")}}
+    private var title:String {switch sheet{case .resources:L10n.text("Preparar recursos de LaTeX");case .abstractEditor:L10n.text("Resumen / Abstract");case .templates:L10n.text("Plantillas");case .library:session.bibliographyImport != nil ? L10n.text("Revisar importación") : L10n.text("Biblioteca");case .citation:L10n.text("Insertar cita");case .insert:L10n.text("Insertar tabla");case .link:L10n.text("Insertar enlace");case .reference:L10n.text("Referencia cruzada");case .about:L10n.text("Acerca de Naberius");case .export:L10n.text("Vista previa PDF");case .recovery:L10n.text("Recuperar documentos");case .diagnostic:L10n.text("Detalles de LaTeX")}}
 }
 struct TemplateCatalog:View {
     let session:Session
@@ -71,7 +73,7 @@ struct CitationSheet:View {
 struct CrossReferenceSheet:View {
     let session:Session
     @Environment(\.dismiss) private var dismiss
-    var body:some View{List{ForEach(session.document?.blocks.filter{$0.style.headingLevel != nil} ?? []){b in Button(b.text){insert(b.id)}};ForEach(session.document?.orderedNodes.filter{[.figure,.table].contains($0.kind) || ($0.kind == .equation && $0.numbered)} ?? []){n in Button((session.document?.crossReference(n.id) ?? "")+" · "+n.caption){insert(n.id)}}}.padding(12)}
+    var body:some View{List{ForEach(session.document?.blocks.filter{$0.style.headingLevel != nil} ?? []){b in Button(b.text){insert(b.id)}};ForEach(session.document?.orderedNodes.filter{[.figure,.table].contains($0.kind) || ($0.kind == .equation && $0.numbered && !$0.inline)} ?? []){n in Button((session.document?.crossReference(n.id) ?? "")+" · "+n.caption){insert(n.id)}}}.padding(12)}
     private func insert(_ id:UUID){if let nodeID=session.selectedNode,session.document?.nodes.first(where:{$0.id==nodeID})?.kind == .crossReference{session.mutate(L10n.text("Cambiar destino")){d in if let i=d.nodes.firstIndex(where:{$0.id==nodeID}){d.nodes[i].targetID=id}}}else{var n=AcademicNode(.crossReference);n.targetID=id;session.insert(n)};dismiss()}
 }
 struct AboutView:View {

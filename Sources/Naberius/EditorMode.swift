@@ -8,8 +8,15 @@ enum EditorMode:String,CaseIterable,Identifiable {
 }
 
 protocol DocumentCompiling {
+    func prepareResources(_ document:NabDocument,_ engine:URL)async throws
     func engine()->URL?
     func run(_ document:NabDocument,_ engine:URL,_ allowNetwork:Bool)async throws->Compilation
+}
+
+extension DocumentCompiling {
+    func prepareResources(_ document:NabDocument,_ engine:URL)async throws {
+        try await Composer.prepareResources(document,engine:engine)
+    }
 }
 
 struct SystemDocumentCompiler:DocumentCompiling {

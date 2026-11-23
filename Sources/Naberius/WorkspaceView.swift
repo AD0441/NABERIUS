@@ -11,7 +11,7 @@ struct RootView:View {
         }.navigationTitle(session.document?.metadata.title ?? "Naberius")
         .toolbar { if session.document != nil && !session.showProof { ToolbarItemGroup(placement:.primaryAction) { EditorToolbar(session:session) } } }
         .sheet(item:$session.sheet,onDismiss:{session.bibliographyImport=nil}) { sheet in SheetRouter(session:session,sheet:sheet) }
-        .alert(L10n.text("No se pudo completar la operación"),isPresented:Binding(get:{session.error != nil},set:{if !$0 { session.error=nil }})) { Button(L10n.text("Aceptar"),role:.cancel) { session.error=nil };if let failure=session.failedComposition,session.error == failure.localizedDescription {Button(L10n.text("Detalles de LaTeX")){session.error=nil;session.sheet = .diagnostic}}; if session.document != nil { Button(L10n.text("Guardar copia…")) { session.error=nil;session.save(copy:true) } } } message: { ScrollView { Text(session.error ?? "").textSelection(.enabled) } }
+        .alert(L10n.text("No se pudo completar la operación"),isPresented:Binding(get:{session.error != nil},set:{if !$0 { session.error=nil }})) { Button(L10n.text("Aceptar"),role:.cancel) { session.error=nil };if let failure=session.failedComposition,session.error == failure.localizedDescription {Button(L10n.text("Detalles de LaTeX")){session.error=nil;session.sheet = .diagnostic}}; if session.canPrepareResources {Button(L10n.text("Preparar recursos…")) {session.showResourcePreparation()}}; if session.document != nil { Button(L10n.text("Guardar copia…")) { session.error=nil;session.save(copy:true) } } } message: { ScrollView { Text(session.error ?? "").textSelection(.enabled) } }
         .onChange(of:session.focusMode) { _,focus in sidebar=focus ? .detailOnly : .all }
     }
     private func navigationLabel(_ title:String,symbol:String)->some View {
@@ -25,6 +25,7 @@ struct RootView:View {
                     Button { session.goHome() } label: { navigationLabel(L10n.text("Inicio"),symbol:"house") }
                     Button { session.sheet = .templates } label: { navigationLabel(L10n.text("Plantillas"),symbol:"doc.on.doc") }
                     Button { session.sheet = .library } label: { navigationLabel(L10n.text("Biblioteca"),symbol:"books.vertical") }
+                    if session.document != nil {Button {session.showDocumentReview()} label:{navigationLabel(L10n.text("Revisar documento"),symbol:"checklist")}}
                 }.buttonStyle(.plain)
                 if let d=session.document {
                     Section(L10n.text("Esquema")) {
@@ -92,6 +93,7 @@ struct EditorToolbar:View {
         Menu { Button(L10n.text("Viñetas")) { session.editor?.applyStyle(.bullet) };Button(L10n.text("Numerada")) { session.editor?.applyStyle(.numbered) } } label:{ Image(systemName:"list.bullet") }.help(L10n.text("Listas"))
         Menu { InsertMenu(session:session) } label:{ Label(L10n.text("Insertar"),systemImage:"plus") }
         Button { session.sheet = .citation } label:{ Label(L10n.text("Citar"),systemImage:"quote.opening") }.help(L10n.text("Insertar cita bibliográfica"))
+        Button { session.showAbstractEditor() } label:{ Label(L10n.text("Resumen"),systemImage:"text.alignleft") }.help(L10n.text("Editar el resumen del documento"))
         Button { session.openProof() } label:{ Label(L10n.text("PDF LaTeX"),systemImage:"doc.richtext") }.help(L10n.text("Ver el PDF compuesto con el motor LaTeX"))
         Button { session.inspector.toggle() } label:{ Image(systemName:"sidebar.right") }.help(L10n.text("Propiedades del documento y del elemento"))
     }
@@ -99,7 +101,6 @@ struct EditorToolbar:View {
 struct EditorWorkspace:View {
     @Bindable var session:Session
     @Environment(\.scenePhase) private var scenePhase
-    @AppStorage("editorColumnWidth") private var editorColumnWidth=false
     var body:some View {
         VStack(spacing:0) {
             if session.showFind { FindBar(session:session) }
@@ -108,7 +109,6 @@ struct EditorWorkspace:View {
                     Picker(L10n.text("Modo"),selection:Binding(get:{session.editorMode},set:{session.setEditorMode($0)})){ForEach(EditorMode.allCases){Text($0.label).tag($0)}}.pickerStyle(.segmented).frame(width:290)
                     if !session.showProof {Menu {
                         Button(session.pageMode ? L10n.text("Usar lienzo continuo") : L10n.text("Usar página orientativa")){session.pageMode.toggle()}
-                        Toggle(L10n.text("Editar al ancho de una columna"),isOn:$editorColumnWidth)
                     } label:{Image(systemName:"textformat.size")}.fixedSize().help(L10n.text("Apariencia de escritura"))}
                     Text(session.document?.template.name ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     Spacer()
@@ -119,12 +119,13 @@ struct EditorWorkspace:View {
             } else { HStack { Spacer();Button(L10n.text("Salir de concentración")) { session.focusMode=false }.keyboardShortcut(.escape,modifiers:[]) }.padding(8) }
             HStack(spacing:0) {
                 ZStack { Color(nsColor:.underPageBackgroundColor)
-                    ComparisonWorkspace(session:session,mode:session.editorMode,columnWidth:editorColumnWidth)
+                    ComparisonWorkspace(session:session,mode:session.editorMode)
                         .opacity(session.showProof ? 0 : 1).allowsHitTesting(!session.showProof).accessibilityHidden(session.showProof)
                     if session.showProof {TypesetProofView(session:session)}
                 }
                 if session.inspector && !session.focusMode { Divider(); InspectorView(session:session).frame(width:270) }
             }
+            if session.showReview && !session.focusMode {Divider();DocumentReviewView(session:session)}
             Divider()
             HStack {
                 Image(systemName:session.status.contains("Guardado") ? "checkmark.circle" : "internaldrive").foregroundStyle(.secondary)
@@ -159,7 +160,7 @@ struct FindBar:View {
         let nodeMatches=d.orderedNodes.filter { n in [n.caption,n.note,n.source,n.alt]+n.rows.flatMap{$0} != [] && ([n.caption,n.note,n.source,n.alt]+n.rows.flatMap{$0}).contains{!DocumentSearch.ranges(session.findQuery,in:$0,caseSensitive:session.caseSensitive,wholeWord:session.wholeWord).isEmpty} }
         session.matchCount=ranges.count+nodeMatches.count
         guard session.matchCount > 0 else {return};session.matchPosition=(session.matchPosition+direction+session.matchCount)%session.matchCount
-        if session.matchPosition < ranges.count { editor.setSelectedRange(ranges[session.matchPosition]);editor.scrollRangeToVisible(editor.selectedRange()) }
+        if session.matchPosition < ranges.count { editor.revealRange(ranges[session.matchPosition],focus:false) }
         else { session.selectedNode=nodeMatches[session.matchPosition-ranges.count].id;session.inspector=true }
     }
     private func replace(all:Bool) {

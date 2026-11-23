@@ -73,7 +73,7 @@ extension RichText {
 /// Crops the actual TeX output, retaining vector rendering until drawn by AppKit.
 enum EquationTypesetter {
     static func image(from url: URL, pointSize: Double = 21) throws -> NSImage {
-        guard let document = PDFDocument(url: url), let page = document.page(at: 0),
+        guard let document = PDFDocument(data:try Data(contentsOf:url)), let page = document.page(at: 0),
               let selection = page.selection(for: page.bounds(for: .mediaBox)) else {
             throw NabError.invalid(L10n.text("El motor no produjo una ecuación visible."))
         }

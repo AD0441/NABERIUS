@@ -1,5 +1,6 @@
 import AppKit
 import CoreText
+import PDFKit
 import Testing
 import NaberiusCore
 @testable import Naberius
@@ -113,17 +114,51 @@ import NaberiusCore
         d.blocks=decoded
         #expect(LaTeX.source(d).contains("\\LaTeX{}"))
     }
-    @Test(.enabled(if:ProcessInfo.processInfo.environment["NABERIUS_COMPOSE"] == "1"))
-    func `equation preview is cropped from an actual TeX PDF`() async throws {
+    @Test(arguments:[false,true])
+    func `equation attachment fits a narrow writing column`(_ composed:Bool) throws {
+        var document=NabDocument()
+        var equation=AcademicNode(.equation);equation.math.root=MathTerm(String(repeating:"x+12345",count:20))
+        document.insert(equation)
+        let equations=composed ? [equation.math:NSImage(size:NSSize(width:800,height:120))] : [:]
+        let text=RichText.attributed(document,citations:CitationOutput(),equations:equations)
+        let offset=(text.string as NSString).range(of:"\u{fffc}").location
+        let storage=NSTextStorage(attributedString:text)
+        let layout=NSLayoutManager()
+        let container=NSTextContainer(size:NSSize(width:280,height:1000))
+        storage.addLayoutManager(layout)
+        layout.addTextContainer(container)
+        layout.ensureLayout(for:container)
+        let size=layout.attachmentSize(forGlyphAt:layout.glyphIndexForCharacter(at:offset))
+        #expect(size.width>0 && size.width<=270)
+        #expect(size.height>0)
+    }
+    @Test(.enabled(if:ProcessInfo.processInfo.environment["NABERIUS_COMPOSE"] == "1"),arguments:[0,3,10])
+    func `equation preview is cropped from an actual TeX PDF`(_ columns:Int) async throws {
         _=NSApplication.shared
         var math=MathExpression();math.operation = .fraction;math.first="α + β";math.second="2"
+        if columns>0 {
+            var fraction=MathTerm(kind:.fraction);fraction.children=[MathTerm("x+4"),MathTerm("2")]
+            var root=MathTerm(kind:.root);root.children=[fraction]
+            var power=MathTerm(kind:.power);power.children=[root,MathTerm("3")]
+            var matrix=try MathTerm(kind:.matrix).resizedGrid(rows:3,columns:columns);matrix.children[0]=power
+            if columns==10 {matrix.children=(0..<30).map{MathTerm(String(312400+$0))}}
+            math.root=matrix
+        }
         let engine=try #require(Composer.detectedEngine())
-        let output=try await Composer.compileMath(math,engine:engine,allowNetwork:true)
+        let prepare=ProcessInfo.processInfo.environment["NABERIUS_PREPARE_MATH"] == "1"
+        let output=try await Composer.compileMath(math,engine:engine,allowNetwork:prepare)
+        defer {try? FileManager.default.removeItem(at:output.pdf.deletingLastPathComponent())}
         let image=try EquationTypesetter.image(from:output.pdf)
-        #expect(image.size.width>20);#expect(image.size.width<400)
-        #expect(image.size.height>20);#expect(image.size.height<160)
+        #expect(image.size.width>20);#expect(image.size.width<(columns==10 ? 920 : 400))
+        #expect(image.size.height>20);#expect(image.size.height<(columns==0 ? 160 : 260))
         #expect(output.elapsed>0)
-        print("MATH_TEST_OUTPUT \(output.pdf.path)")
+        if columns==10 {
+            let pdf=try #require(PDFDocument(url:output.pdf))
+            let page=try #require(pdf.page(at:0))
+            let tail=try #require(pdf.findString("312429",withOptions:[]).first)
+            #expect(tail.bounds(for:page).maxX<page.bounds(for:.mediaBox).maxX-10)
+            #expect(!output.log.contains("Overfull \\hbox"))
+        }
     }
 }
 

@@ -8,6 +8,23 @@ private extension NSAttributedString.Key {
     static let nabBlock = NSAttributedString.Key("nab.block")
     static let nabNode = NSAttributedString.Key("nab.node")
 }
+private final class WidthFittingAttachmentCell:NSTextAttachmentCell {
+    nonisolated override func cellFrame(for textContainer:NSTextContainer,proposedLineFragment lineFrag:NSRect,glyphPosition position:NSPoint,characterIndex charIndex:Int)->NSRect {
+        let frame=super.cellFrame(for:textContainer,proposedLineFragment:lineFrag,glyphPosition:position,characterIndex:charIndex)
+        let available=max(1,lineFrag.width-2*textContainer.lineFragmentPadding)
+        let height=max(1,textContainer.size.height-40)
+        let scale=min(1,available/max(1,frame.width),height/max(1,frame.height))
+        return NSRect(x:frame.minX,y:frame.minY*scale,width:frame.width*scale,height:frame.height*scale)
+    }
+    override func draw(withFrame cellFrame:NSRect,in controlView:NSView?) {
+        guard let image,image.size.width>0,image.size.height>0 else{return}
+        let ratio=min(cellFrame.width/image.size.width,cellFrame.height/image.size.height)
+        let size=NSSize(width:image.size.width*ratio,height:image.size.height*ratio)
+        let rect=NSRect(x:cellFrame.midX-size.width/2,y:cellFrame.midY-size.height/2,width:size.width,height:size.height)
+        image.draw(in:rect,from:.zero,operation:.sourceOver,fraction:1,respectFlipped:true,hints:nil)
+    }
+}
+
 enum RichText {
     static func attributes(style: BlockStyle, template: DocumentTemplate, dark: Bool = false) -> [NSAttributedString.Key:Any] {
         let base = template.fontSize * 1.25
@@ -88,13 +105,14 @@ enum RichText {
         case .equation:
             let formula = n.math.readable + (n.numbered && !n.inline ? "     (\(d.number(of:n.id) ?? 0))" : "")
             if let rendered = equations[n.math] {
-                let ratio = min(1, width/max(1,rendered.size.width))
-                let contentSize = NSSize(width:rendered.size.width*ratio,height:rendered.size.height*ratio)
                 let label = n.numbered && !n.inline ? "(\(d.number(of:n.id) ?? 0))" : ""
+                let labelWidth = label.isEmpty ? 0 : min(38,width/4)
+                let ratio = min(1,(width-2*labelWidth)/max(1,rendered.size.width))
+                let contentSize = NSSize(width:rendered.size.width*ratio,height:rendered.size.height*ratio)
                 let canvas = NSSize(width:inline ? contentSize.width : width,height:contentSize.height+4)
                 image = NSImage(size:canvas,flipped:false) { _ in
                     rendered.draw(in:NSRect(x:inline ? 0 : (width-contentSize.width)/2,y:2,width:contentSize.width,height:contentSize.height))
-                    if !label.isEmpty {drawLabel(label,in:NSRect(x:width-38,y:(canvas.height-18)/2,width:38,height:18),size:13)}
+                    if !label.isEmpty {drawLabel(label,in:NSRect(x:width-labelWidth,y:(canvas.height-18)/2,width:labelWidth,height:18),size:13)}
                     return true
                 }
             } else { image = textImage(formula,width:width,size:20,inline:inline) }
@@ -116,7 +134,12 @@ enum RichText {
             image=textImage(title+"\n"+content,width:width,size:14)
 
         }
-        let attachment = NSTextAttachment(); attachment.attachmentCell = NSTextAttachmentCell(imageCell:image)
+        let attachment = NSTextAttachment()
+        if n.kind == .equation || d.template.effectiveLayout.columnCount==2 {
+            attachment.attachmentCell=WidthFittingAttachmentCell(imageCell:image)
+        } else {
+            attachment.attachmentCell=NSTextAttachmentCell(imageCell:image)
+        }
         let result = NSMutableAttributedString(attributedString:NSAttributedString(attachment:attachment))
         var a = attrs; a[.nabNode] = n.id.uuidString
         if !inline,let paragraph=(attrs[.paragraphStyle] as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle {paragraph.alignment=n.alignment == "left" ? .left : (n.alignment == "right" ? .right : .center);a[.paragraphStyle]=paragraph}
@@ -172,18 +195,40 @@ final class NativeTextView: NSTextView, NSLayoutManagerDelegate {
         return glyphRange.length
     }
     weak var session: Session?
+    func layoutManager(_ layoutManager:NSLayoutManager,didCompleteLayoutFor textContainer:NSTextContainer?,atEnd layoutFinishedFlag:Bool) {
+        (enclosingScrollView as? EditorScrollView)?.columnPages?.didCompleteLayout(in:textContainer,atEnd:layoutFinishedFlag)
+    }
+    override func becomeFirstResponder()->Bool {
+        guard super.becomeFirstResponder() else{return false}
+        session?.editor=self
+        return true
+    }
+    func revealRange(_ range:NSRange,focus:Bool=true) {
+        let target=(enclosingScrollView as? EditorScrollView)?.columnPages?.editor(for:range.location) ?? self
+        target.setSelectedRange(range)
+        target.scrollRangeToVisible(range)
+        if focus {target.window?.makeFirstResponder(target)}
+    }
     private var tableNeedsReveal=false
     private var inlineTable:InlineTableEditor?
+    var equationPopover:NSPopover?
+    var editingEquationID:UUID?
+    var equationDocumentID:UUID?
+    var equationReturnSelection=NSRange(location:0,length:0)
     var pageMode = true
     override func mouseDown(with event:NSEvent) {
+        if let previous=session?.editor,previous !== self {
+            previous.finishEquationEditing();previous.finishTableEditing()
+            session?.editor=self
+        }
         if event.clickCount==2,let layoutManager,let container=textContainer,let storage=textStorage {
             let point=convert(event.locationInWindow,from:nil)
             let origin=textContainerOrigin
             let glyph=layoutManager.glyphIndex(for:NSPoint(x:point.x-origin.x,y:point.y-origin.y),in:container)
             if glyph<layoutManager.numberOfGlyphs {
                 let index=layoutManager.characterIndexForGlyph(at:glyph)
-                if index<storage.length,let raw=storage.attribute(.nabNode,at:index,effectiveRange:nil) as? String,let id=UUID(uuidString:raw),session?.document?.nodes.first(where:{$0.id==id})?.kind == .table {
-                    setSelectedRange(NSRange(location:index,length:1));editTable(id);return
+                if index<storage.length,let raw=storage.attribute(.nabNode,at:index,effectiveRange:nil) as? String,let id=UUID(uuidString:raw),let kind=session?.document?.nodes.first(where:{$0.id==id})?.kind,[NodeKind.table,.equation].contains(kind) {
+                    setSelectedRange(NSRange(location:index,length:1));if kind == .table {editTable(id)} else {editEquation(id)};return
                 }
             }
         }
@@ -191,7 +236,7 @@ final class NativeTextView: NSTextView, NSLayoutManagerDelegate {
     }
     func editTable(_ id:UUID) {
         guard let session,!session.showProof,let node=session.document?.nodes.first(where:{$0.id==id && $0.kind == .table}) else{return}
-        finishTableEditing()
+        finishEquationEditing();finishTableEditing()
         if node.rowIDs.count != node.rows.count || node.columnIDs.count != node.rows.first?.count {
             session.mutate(L10n.text("Preparar tabla"),registerUndo:false) {document in if let i=document.nodes.firstIndex(where:{$0.id==id}) {document.nodes[i].normalizeTableIdentity()}}
         }
@@ -213,18 +258,21 @@ final class NativeTextView: NSTextView, NSLayoutManagerDelegate {
         }
         guard let location else{finishTableEditing();return}
         let glyph=layoutManager.glyphRange(forCharacterRange:location,actualCharacterRange:nil)
+        if layoutManager.textContainer(forGlyphAt:glyph.location,effectiveRange:nil) !== container {finishTableEditing();return}
         let rect=layoutManager.boundingRect(forGlyphRange:glyph,in:container).offsetBy(dx:textContainerOrigin.x,dy:textContainerOrigin.y)
-        let width=max(340,min(rect.width,bounds.width-textContainerInset.width*2))
+        let available=bounds.width-textContainerInset.width*2
+        let width=min(available,max(340,rect.width))
         overlay.frame=NSRect(x:max(textContainerInset.width,min(rect.minX,bounds.width-textContainerInset.width-width)),y:rect.minY,width:width,height:max(220,min(360,rect.height)))
         if let node=session?.document?.nodes.first(where:{$0.id==overlay.nodeID}) {overlay.sync(node)}
         if tableNeedsReveal && rect.height>=299 {tableNeedsReveal=false;scrollToVisible(overlay.frame.insetBy(dx:0,dy:-12))}
     }
-    override func layout() {super.layout();positionTableEditor()}
+    override func layout() {super.layout();positionTableEditor();positionEquationEditor()}
     var pageHeight = 1052.0
     func movePage(_ direction:Int) {
         guard let scroll=enclosingScrollView else{return}
         let current=scroll.contentView.bounds.minY
-        let next=min(max(0,current+Double(direction)*pageHeight),max(0,bounds.height-scroll.contentSize.height))
+        let step=(scroll as? EditorScrollView)?.columnPages?.pageStride ?? CGFloat(pageHeight)
+        let next=min(max(0,current+Double(direction)*step),max(0,(scroll.documentView?.bounds.height ?? bounds.height)-scroll.contentView.bounds.height))
         scroll.contentView.scroll(to:NSPoint(x:0,y:next));scroll.reflectScrolledClipView(scroll.contentView)
     }
     override func drawBackground(in rect: NSRect) {
@@ -363,8 +411,37 @@ final class NativeTextView: NSTextView, NSLayoutManagerDelegate {
     override func readSelection(from pboard: NSPasteboard,type: NSPasteboard.PasteboardType) -> Bool { if let text=pboard.string(forType:.string) { insertText(text,replacementRange:selectedRange()); return true }; return false }
 }
 final class EditorScrollView:NSScrollView {
+    var primaryEditor:NativeTextView?
+    private(set) var columnPages:ColumnPages?
+    private var columnTemplate:DocumentTemplate?
+    func setColumnTemplate(_ template:DocumentTemplate?) {
+        let changed=(template != nil) != (columnPages != nil)
+        columnTemplate=template
+        guard let text=primaryEditor else{return}
+        if changed {
+            let focused=(window?.firstResponder as? NativeTextView)?.layoutManager === text.layoutManager
+            text.session?.editor?.finishEquationEditing();text.session?.editor?.finishTableEditing()
+            if let template {
+                let pages=ColumnPages(first:text)
+                columnPages=pages
+                pages.resize(width:max(250,contentSize.width),template:template)
+                documentView=pages
+            } else if let first=columnPages?.returnFirstEditor() {
+                columnPages=nil;documentView=first
+            }
+            let range=text.selectedRange()
+            let target=columnPages?.editor(for:range.location) ?? text
+            text.session?.editor=target
+            if focused {target.revealRange(range)}
+        }
+        tile()
+    }
     override func tile() {
         super.tile()
+        if let columnPages,let columnTemplate {
+            columnPages.resize(width:max(250,contentSize.width),template:columnTemplate)
+            return
+        }
         guard let text=documentView as? NativeTextView,let container=text.textContainer else{return}
         let width=max(250,contentSize.width)
         if abs(text.frame.width-width)>0.5 {text.setFrameSize(NSSize(width:width,height:max(text.frame.height,contentSize.height)))}
@@ -384,47 +461,66 @@ struct NativeEditor: NSViewRepresentable {
         text.autoresizingMask=[.width]; text.textContainer?.widthTracksTextView=false; text.textContainerInset=NSSize(width:56,height:50);text.textContainer?.containerSize=NSSize(width:628,height:CGFloat.greatestFiniteMagnitude)
         text.isAutomaticQuoteSubstitutionEnabled=true; text.isAutomaticDashSubstitutionEnabled=true; text.isAutomaticLinkDetectionEnabled=false
         text.setAccessibilityLabel(L10n.text("Contenido del documento"))
-        scroll.documentView=text; session.editor=text; configure(text,context:context)
+        scroll.primaryEditor=text;scroll.documentView=text;session.editor=text;configure(text,in:scroll,coordinator:context.coordinator)
         return scroll
     }
     func updateNSView(_ scroll:NSScrollView,context:Context) {
-        guard let text=scroll.documentView as? NativeTextView else { return }; configure(text,context:context)
+        guard let scroll=scroll as? EditorScrollView,let text=scroll.primaryEditor else{return}
+        configure(text,in:scroll,coordinator:context.coordinator)
     }
-    private func configure(_ text:NativeTextView,context:Context) {
-        guard let d=session.document else { return }
-        if let scroll=text.enclosingScrollView,abs(scroll.magnification-session.zoom)>0.01{scroll.magnification=session.zoom}
-        text.pageMode=session.pageMode;text.pageHeight=(d.template.paper == "letterpaper" ? 792 : (d.template.paper == "legalpaper" ? 1008 : 841.89))*1.25; text.isContinuousSpellCheckingEnabled=d.metadata.spelling; text.isAutomaticSpellingCorrectionEnabled=d.metadata.autocorrect
-        NSSpellChecker.shared.setLanguage(d.metadata.language)
+    func configure(_ text:NativeTextView,in scroll:EditorScrollView,coordinator:Coordinator) {
+        guard let d=session.document else{return}
+        if abs(scroll.magnification-session.zoom)>0.01 {scroll.magnification=session.zoom}
         let layout=d.template.effectiveLayout
+        let usesColumns=session.pageMode && layout.columnCount==2
+        scroll.setColumnTemplate(usesColumns ? d.template : nil)
+        text.pageMode=session.pageMode && !usesColumns
+        text.pageHeight=(d.template.paper=="letterpaper" ? 792 : (d.template.paper=="legalpaper" ? 1008 : 841.89))*1.25
+        text.isContinuousSpellCheckingEnabled=d.metadata.spelling
+        text.isAutomaticSpellingCorrectionEnabled=d.metadata.autocorrect
+        NSSpellChecker.shared.setLanguage(d.metadata.language)
         let margin=((layout.marginLeftMM ?? d.template.marginMM)+(layout.marginRightMM ?? d.template.marginMM))/2
         let available=text.enclosingScrollView?.contentSize.width ?? 740
         let desired=session.pageMode ? CGFloat(margin*72/25.4*1.25) : 40
         let inset=max(16,min(desired,(available-240)/2))
         let top=session.pageMode ? min(80,max(24,(layout.marginTopMM ?? d.template.marginMM)*72/25.4)) : 40
-        let insets=NSSize(width:inset,height:top)
+        let insets=usesColumns ? NSSize.zero : NSSize(width:inset,height:top)
         if text.textContainerInset != insets {text.textContainerInset=insets}
-        let c=context.coordinator
+        let c=coordinator
         if c.lastRevision != session.revision || c.lastScheme != colorScheme {
             c.updating=true
-            let range = c.documentID == d.id && !session.restoreSelection ? text.selectedRange() : NSRange(location:d.cursor.location,length:d.cursor.length);session.restoreSelection=false
+            let restore=session.restoreSelection || c.documentID != d.id
+            let range = restore ? NSRange(location:d.cursor.location,length:d.cursor.length) : text.selectedRange()
+            session.restoreSelection=false
             let visible = text.enclosingScrollView?.contentView.bounds.origin
             let value=RichText.attributed(d,citations:session.citations,equations:session.equationImages,editingTable:session.inlineTableID)
             if text.attributedString() != value { text.textStorage?.setAttributedString(value) }
             let location=min(range.location,text.string.utf16.count), length=min(range.length,text.string.utf16.count-location)
-            text.setSelectedRange(NSRange(location:location,length:length))
+            let selection=NSRange(location:location,length:length)
+            text.setSelectedRange(selection)
+            if restore {
+                let target=scroll.columnPages?.editor(for:location) ?? text
+                session.editor=target
+                target.revealRange(selection,focus:scroll.window?.firstResponder is NativeTextView)
+            }
             if let visible,c.documentID == d.id { text.enclosingScrollView?.contentView.scroll(to:visible) }
             text.typingAttributes=RichText.attributes(style:session.selectedStyle,template:d.template)
             c.lastRevision=session.revision; c.lastScheme=colorScheme; c.documentID=d.id; c.updating=false
             c.textViewDidChangeSelection(Notification(name:NSTextView.didChangeSelectionNotification,object:text))
         }
         text.backgroundColor = .textBackgroundColor; text.insertionPointColor = .labelColor
-        let width=max(160,(text.enclosingScrollView?.contentSize.width ?? 740)-2*inset)
-        text.textContainer?.containerSize=NSSize(width:width,height:CGFloat.greatestFiniteMagnitude)
-        if session.pageMode {
-            let pages=min(300,max(3,text.string.count/1800+3))
-            text.textContainer?.exclusionPaths=(1...pages).map {page in NSBezierPath(rect:CGRect(x:0,y:CGFloat(page)*text.pageHeight-40,width:width,height:40))}
-        } else {text.textContainer?.exclusionPaths=[]}
-        text.needsDisplay=true;text.positionTableEditor()
+        if !usesColumns {
+            let width=max(160,available-2*inset)
+            text.textContainer?.size=NSSize(width:width,height:CGFloat.greatestFiniteMagnitude)
+            if session.pageMode {
+                let pages=min(300,max(3,text.string.count/1800+3))
+                text.textContainer?.exclusionPaths=(1...pages).map {page in NSBezierPath(rect:CGRect(x:0,y:CGFloat(page)*text.pageHeight-40,width:width,height:40))}
+            } else {text.textContainer?.exclusionPaths=[]}
+        }
+        text.needsDisplay=true
+        scroll.columnPages?.updateEditors()
+        scroll.columnPages?.reconcilePages()
+        session.editor?.positionTableEditor();session.editor?.positionEquationEditor()
     }
     final class Coordinator: NSObject,NSTextViewDelegate {
         let session:Session; var updating=false; var lastRevision = -1; var lastScheme:ColorScheme?; var documentID:UUID?

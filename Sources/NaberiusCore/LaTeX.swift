@@ -7,16 +7,36 @@ public enum LaTeX {
         }}.joined()
     }
     public static func mathText(_ text: String) -> String {
-        let greek: [Character:String] = ["α":"\\alpha ","β":"\\beta ","γ":"\\gamma ","δ":"\\delta ","ε":"\\epsilon ","θ":"\\theta ","λ":"\\lambda ","μ":"\\mu ","π":"\\pi ","σ":"\\sigma ","φ":"\\phi ","ω":"\\omega ","∞":"\\infty ","×":"\\times ","÷":"\\div ","≤":"\\leq ","≥":"\\geq ","≠":"\\neq "]
+        let greek:[Character:String] = [
+            "α":"\\alpha ","β":"\\beta ","γ":"\\gamma ","δ":"\\delta ","ε":"\\epsilon ","η":"\\eta ","θ":"\\theta ","ι":"\\iota ","κ":"\\kappa ","λ":"\\lambda ","μ":"\\mu ","ν":"\\nu ","ξ":"\\xi ","π":"\\pi ","ρ":"\\rho ","σ":"\\sigma ","τ":"\\tau ","υ":"\\upsilon ","φ":"\\phi ","χ":"\\chi ","ψ":"\\psi ","ω":"\\omega ",
+            "Γ":"\\Gamma ","Δ":"\\Delta ","Θ":"\\Theta ","Λ":"\\Lambda ","Ξ":"\\Xi ","Π":"\\Pi ","Σ":"\\Sigma ","Υ":"\\Upsilon ","Φ":"\\Phi ","Ψ":"\\Psi ","Ω":"\\Omega ",
+            "∞":"\\infty ","×":"\\times ","÷":"\\div ","≤":"\\leq ","≥":"\\geq ","≠":"\\neq ","∂":"\\partial ","∇":"\\nabla ","∈":"\\in ","ℝ":"\\mathbb{R}","ℕ":"\\mathbb{N}","ℤ":"\\mathbb{Z}"
+        ]
         return text.map { c in if let g = greek[c] { g } else if c.isLetter || c.isNumber || "+-=().,[] ".contains(c) { String(c) } else { "\\text{\(escape(String(c)))}" } }.joined()
     }
-    public static func equation(_ m: MathExpression) -> String {
-        let a = mathText(m.first), b = mathText(m.second), lo = mathText(m.lower), hi = mathText(m.upper)
-        return switch m.operation {
-        case .text: a; case .fraction: "\\frac{\(a)}{\(b)}"; case .root: "\\sqrt{\(a)}"
-        case .power: "{\(a)}^{\(b)}"; case .subscripted: "{\(a)}_{\(b)}"
-        case .sum: "\\sum_{\(lo)}^{\(hi)} \(a)"; case .integral: "\\int_{\(lo)}^{\(hi)} \(a)\\,d\(b)"
+    public static func equation(_ m:MathExpression)->String {
+        let root=m.root
+        if let structure=m.structure,(try? structure.validate())==nil {return "\\square"}
+        func render(_ term:MathTerm)->String {
+            let v=term.children.map(render)
+            func limit(_ index:Int)->String {
+                let child=term.children[index]
+                return child.kind == .text && child.text.isEmpty ? "" : v[index]
+            }
+            return switch term.kind {
+            case .text:term.text.isEmpty && m.structure != nil ? "\\square" : mathText(term.text)
+            case .sequence:v.joined(separator:" ")
+            case .fraction:"\\frac{\(v[0])}{\(v[1])}"
+            case .root:"\\sqrt{\(v[0])}"
+            case .power:"{\(v[0])}^{\(v[1])}"
+            case .subscripted:"{\(v[0])}_{\(v[1])}"
+            case .sum:"\\sum_{\(limit(1))}^{\(limit(2))} \(v[0])"
+            case .integral:"\\int_{\(limit(2))}^{\(limit(3))} \(v[0])\\,d\(v[1])"
+            case .matrix:"\\begin{bmatrix}"+(0..<term.rows).map{v[($0*term.columns)..<(($0+1)*term.columns)].joined(separator:" & ")}.joined(separator:" \\\\ ")+"\\end{bmatrix}"
+            case .aligned:"\\begin{aligned}"+(0..<term.rows).map{v[($0*term.columns)..<(($0+1)*term.columns)].joined(separator:" & ")}.joined(separator:" \\\\ ")+"\\end{aligned}"
+            }
         }
+        return render(root)
     }
     /// Typographic logos are derived display, while the document keeps the original text.
     public static func bodyText(_ text: String) -> String {
@@ -62,6 +82,7 @@ public enum LaTeX {
         let pageStyle = "\\fancyhf{}\\fancyhead[L]{\\small \(bodyText(layout.header))}\\fancyfoot[C]{\\small \(pageFooter)}\\renewcommand{\\headrulewidth}{\(layout.header.isEmpty ? "0" : "0.4")pt}"
         lines += ["\\pagestyle{fancy}", pageStyle, "\\fancypagestyle{plain}{\(pageStyle)}", "\\linespread{\(t.lineSpacing)}", "\\setlength{\\parindent}{\(layout.paragraphIndentMM)mm}", "\\setlength{\\parskip}{\(layout.paragraphSpacingPT)pt}"]
         if kind == .letter { lines += ["\\signature{\(escape(m.authors))}", "\\address{\(escape(m.institution))}", "\\date{\(escape(m.date))}"] }
+        if d.nodes.contains(where:{$0.kind == .equation}) {lines.append(fitMathDefinition)}
         lines.append("\\begin{document}")
         if t.cover && kind != .letter {
             lines += ["\\begin{titlepage}\\centering\\vspace*{3cm}", "{\\LARGE\\bfseries \(bodyText(m.title))\\par}", "\\vspace{1cm}\(bodyText(m.subtitle))\\par", "\\vfill \(bodyText(m.authors))\\par \(bodyText(m.institution))\\par \(bodyText(m.date))", "\\end{titlepage}"]
@@ -129,6 +150,32 @@ public enum LaTeX {
         if let activeList { lines.append("\\end{\(activeList)}") }
         return lines.joined(separator:"\n")
     }
+    // TeX measures the active column even when an editorial class controls the layout.
+    static let fitMathDefinition = #"""
+    \newsavebox{\NaberiusMathBox}
+    \newdimen\NaberiusMathWidth
+    \providecommand{\NaberiusFitMath}[3]{%
+      \begingroup
+      \NaberiusMathWidth=\linewidth
+      \ifx#1\textstyle
+        \ifdim\parindent>0pt \advance\NaberiusMathWidth by -\parindent\fi
+        \advance\NaberiusMathWidth by -2\mathsurround
+        \advance\NaberiusMathWidth by -1pt
+      \fi
+      \ifnum#2=1\relax
+        \sbox{\NaberiusMathBox}{\normalfont(\theequation)\quad}%
+        \advance\NaberiusMathWidth by -2\wd\NaberiusMathBox
+      \fi
+      \ifdim\NaberiusMathWidth<1pt \NaberiusMathWidth=1pt\fi
+      \sbox{\NaberiusMathBox}{\mathsurround=0pt$#1#3$}%
+      \ifdim\wd\NaberiusMathBox>\NaberiusMathWidth
+        \resizebox{\NaberiusMathWidth}{!}{\usebox{\NaberiusMathBox}}%
+      \else
+        #3%
+      \fi
+      \endgroup
+    }
+    """#
     private static func node(_ n: AcademicNode, in d: NabDocument, citations: CitationOutput) -> String {
         let label = "\\label{n\(n.id.uuidString)}"
         let note = [n.note,n.source.isEmpty ? "" : "Fuente: "+n.source].filter{!$0.isEmpty}.map(escape).joined(separator:"\\par ")
@@ -144,7 +191,9 @@ public enum LaTeX {
             return "\\begin{figure}[htbp]\(alignment)\n\(content)\n\\caption{\(bodyText(n.caption))}\(label)\n{\\small \(note)}\n\\end{figure}"
         case .table: return table(n,in:d)
         case .equation:
-            let eq = equation(n.math)
+            let style=n.inline ? "\\textstyle" : "\\displaystyle"
+            let numbered=n.numbered && !n.inline ? 1 : 0
+            let eq="\\NaberiusFitMath{\(style)}{\(numbered)}{\(equation(n.math))}"
             if n.inline { return "$\(eq)$" }
             return n.numbered ? "\\begin{equation}\(eq)\(label)\\end{equation}" : "\\[\(eq)\\]"
         case .citation:
@@ -288,7 +337,9 @@ public struct CompositionFailure:LocalizedError,Sendable {
     public let summary:String
     public let log:String
     public let engine:URL
+    public var diagnostics:[ReviewDiagnostic]=[]
     public var errorDescription:String? {summary}
+    public var canPrepareResources:Bool {Composer.needsResources(log:log)}
 }
 public struct Compilation: Sendable {
     public let pdf: URL
@@ -297,11 +348,21 @@ public struct Compilation: Sendable {
     public let completedAt: Date
     public let elapsed: TimeInterval
     public var synchronization:PDFSynchronization?=nil
+    public var diagnostics:[ReviewDiagnostic]=[]
 }
 public enum Composer {
     public static func detectedEngine(custom: String = "") -> URL? {
-        let candidates = [custom,"/opt/homebrew/bin/tectonic","/usr/local/bin/tectonic","/Applications/ChatGPT.app/Contents/Resources/tectonic/tectonic"]
-        return candidates.first { !$0.isEmpty && FileManager.default.isExecutableFile(atPath:$0) }.map { URL(fileURLWithPath:$0) }
+        let candidates=enginePaths(custom:custom,environment:ProcessInfo.processInfo.environment,
+                                   home:FileManager.default.homeDirectoryForCurrentUser)
+        return candidates.first { FileManager.default.isExecutableFile(atPath:$0) }.map { URL(fileURLWithPath:$0) }
+    }
+    static func enginePaths(custom:String,environment:[String:String],home:URL)->[String] {
+        let runtime=home.appendingPathComponent(".cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic").path
+        let candidates=[custom,environment["CODEX_TECTONIC_PATH"] ?? "",
+                        "/opt/homebrew/bin/tectonic","/usr/local/bin/tectonic",
+                        runtime,"/Applications/ChatGPT.app/Contents/Resources/tectonic/tectonic"]
+        let path=(environment["PATH"] ?? "").split(separator:":").map {String($0)+"/tectonic"}
+        return (candidates+path).filter {($0 as NSString).isAbsolutePath}
     }
     @concurrent public static func compile(_ d: NabDocument, engine: URL, allowNetwork: Bool = false) async throws -> Compilation {
         try Task.checkCancellation()
@@ -310,11 +371,53 @@ public enum Composer {
             let project=try LaTeX.writeProject(d,at:work,synchronized:true)
             let main=project.main
             if let package=d.template.package,package.plan.requiredEngine != "tectonic" || package.plan.bibliographyBackend=="biber" {throw NabError.invalid(L10n.text("El paquete requiere LuaLaTeX o Biber, que no están disponibles con este motor. Sus archivos y configuración se conservan."))}
-            var result=try await run(engine:engine,work:main.deletingLastPathComponent(),allowNetwork:allowNetwork,isolationRoot:d.template.package==nil ? nil : work,synchronized:true)
-            result.synchronization=PDFSynchronization(documentID:d.id,pdf:result.pdf,sources:project.sources)
-            return result
+            do {
+                var result=try await run(engine:engine,work:main.deletingLastPathComponent(),allowNetwork:allowNetwork,isolationRoot:d.template.package==nil ? nil : work,synchronized:true,sources:project.sources)
+                result.synchronization=PDFSynchronization(documentID:d.id,pdf:result.pdf,sources:project.sources)
+                result.diagnostics=CompositionDiagnostics.parse(log:result.log,sources:project.sources,workingDirectory:main.deletingLastPathComponent())
+                return result
+            } catch var failure as CompositionFailure {
+                if failure.diagnostics.isEmpty {failure.diagnostics=CompositionDiagnostics.parse(log:failure.log,sources:project.sources,workingDirectory:main.deletingLastPathComponent())}
+                throw failure
+            }
         } catch {try? FileManager.default.removeItem(at:work);throw error}
     }
+    /// Prepares common mathematical glyphs using this template's own fonts.
+    /// A separate copy keeps probe equations out of the user's document and PDF.
+    @concurrent public static func prepareResources(_ document:NabDocument,engine:URL)async throws {
+        let current=try await compile(document,engine:engine,allowNetwork:true)
+        await discard(current)
+        try Task.checkCancellation()
+        var probe=document
+        probe.blocks=[Block()]
+        probe.cursor=Cursor(location:0,length:0)
+        probe.nodes=[]
+        probe.metadata.abstract=""
+        var root=MathTerm(kind:.root)
+        root.children=[MathTerm("α + β")]
+        var fraction=MathTerm(kind:.fraction)
+        fraction.children=[root,MathTerm("π")]
+        var integral=MathTerm(kind:.integral)
+        integral.children=[fraction,MathTerm("x"),MathTerm("0"),MathTerm("∞")]
+        var matrix=try MathTerm(kind:.matrix).resizedGrid(rows:3,columns:3)
+        matrix.children[0]=fraction
+        var symbols=MathTerm(kind:.aligned)
+        symbols.children=[MathTerm("α ≤ β"),MathTerm("∈ ℝ"),MathTerm("∂ ≠ ∇"),MathTerm("× ∞")]
+        for term in [root,fraction,integral,MathTerm(kind:.sum),matrix,symbols] {
+            var equation=AcademicNode(.equation)
+            equation.math.root=term
+            probe.insert(equation)
+        }
+        probe.schemaVersion=max(probe.schemaVersion,probe.minimumSchemaVersion)
+        let result=try await compile(probe,engine:engine,allowNetwork:true)
+        await discard(result)
+        try Task.checkCancellation()
+        var preview=MathExpression()
+        preview.root=matrix
+        let rendered=try await compileMath(preview,engine:engine,allowNetwork:true)
+        await discard(rendered)
+    }
+
     @concurrent public static func discard(_ result:Compilation)async {
         let temporary=FileManager.default.temporaryDirectory.standardizedFileURL
         var directory=result.pdf.deletingLastPathComponent().standardizedFileURL
@@ -326,21 +429,45 @@ public enum Composer {
         }
     }
     @concurrent public static func compileMath(_ math: MathExpression, engine: URL, allowNetwork: Bool = false) async throws -> Compilation {
+        try math.structure?.validate()
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("Naberius-Math-"+UUID().uuidString)
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
-        try LaTeX.writeFonts(at: work)
-        let source = (["\\documentclass{article}"] + LaTeX.fontSetup(DocumentTypography.defaultFont) + ["\\usepackage{amsmath,amssymb}", "\\pagestyle{empty}", "\\begin{document}", "\\["+LaTeX.equation(math)+"\\]", "\\end{document}"]).joined(separator: "\n")
-        try source.write(to: work.appendingPathComponent("main.tex"), atomically: true, encoding: .utf8)
-        return try await run(engine: engine, work: work, allowNetwork: allowNetwork)
+        do {
+            try LaTeX.writeFonts(at:work)
+            let source = (["\\documentclass[12pt]{article}"] + LaTeX.fontSetup(DocumentTypography.defaultFont) + [
+                "\\usepackage{graphicx,amsmath,amssymb}", LaTeX.fitMathDefinition, "\\pagestyle{empty}",
+                "\\begin{document}", "\\[\\NaberiusFitMath{\\displaystyle}{0}{"+LaTeX.equation(math)+"}\\]", "\\end{document}"
+            ]).joined(separator:"\n")
+            try source.write(to:work.appendingPathComponent("main.tex"),atomically:true,encoding:.utf8)
+            return try await run(engine:engine,work:work,allowNetwork:allowNetwork)
+        } catch {
+            try? FileManager.default.removeItem(at:work)
+            throw error
+        }
+    }
+    static func needsResources(log:String)->Bool {
+        // An editorial class absent from its ZIP must be supplied by its owner.
+        if log.range(of:#"File [`']([^`']+\.cls)' not found"#,options:.regularExpression) != nil {return false}
+        return log.localizedCaseInsensitiveContains("not in cache") ||
+            log.contains("only-cached") ||
+            log.contains("not loadable: Metric") ||
+            log.contains("Could not locate a virtual/physical font for TFM") ||
+            (log.contains("LaTeX Error: File") && log.contains("not found"))
     }
     static func failureSummary(log:String,allowNetwork:Bool)->String {
         if let expression=try? NSRegularExpression(pattern:#"File [`']([^`']+\.cls)' not found"#),let match=expression.firstMatch(in:log,range:NSRange(log.startIndex...,in:log)) {
             return L10n.format("No está disponible la clase %@. Añade sus archivos desde Configuración → Plantillas → Añadir recursos, o crea una variante libre. El documento y el paquete se conservan.",(log as NSString).substring(with:match.range(at:1)))
         }
-        let missingCache=log.lowercased().contains("not in cache") || log.contains("only-cached") || (!allowNetwork && (log.contains("not loadable: Metric") || log.contains("not found") && log.contains("LaTeX Error: File")))
-        return missingCache ? L10n.text("Faltan paquetes o fuentes de LaTeX en la caché local. Prepáralos desde Configuración → Composición con «Componer y permitir descarga de paquetes». Puedes seguir escribiendo y guardando.") : L10n.text("LaTeX no pudo componer este PDF. Puedes seguir escribiendo y guardando; revisa los detalles de composición.")
+        if !allowNetwork,
+           let expression=try? NSRegularExpression(pattern:#"Could not locate a virtual/physical font for TFM "([a-zA-Z0-9_.-]{1,100})""#),
+           let match=expression.firstMatch(in:log,range:NSRange(log.startIndex...,in:log)) {
+            let font=(log as NSString).substring(with:match.range(at:1))
+            return L10n.format("Faltan fuentes de LaTeX en la caché local (%@). En Configuración → Composición, pulsa «Preparar recursos…» para preparar la fuente de la plantilla.",font)
+        }
+        let missingCache=log.lowercased().contains("not in cache") || log.contains("only-cached") || (!allowNetwork && (log.contains("not loadable: Metric") || log.contains("Could not locate a virtual/physical font for TFM") || log.contains("not found") && log.contains("LaTeX Error: File")))
+        return missingCache ? L10n.text("Faltan paquetes o fuentes de LaTeX en la caché local. Prepáralos desde Configuración → Composición con «Preparar recursos…». Puedes seguir escribiendo y guardando.") : L10n.text("LaTeX no pudo componer este PDF. Puedes seguir escribiendo y guardando; revisa los detalles de composición.")
     }
-    @concurrent private static func run(engine: URL, work: URL, allowNetwork: Bool,isolationRoot:URL?=nil,synchronized:Bool=false) async throws -> Compilation {
+    @concurrent private static func run(engine: URL, work: URL, allowNetwork: Bool,isolationRoot:URL?=nil,synchronized:Bool=false,sources:[UUID:URL]=[:]) async throws -> Compilation {
         try Task.checkCancellation()
         let started = Date()
         let logURL = work.appendingPathComponent("composition.log")
@@ -372,7 +499,7 @@ public enum Composer {
             }
             let log = ((try? String(contentsOf:logURL,encoding:.utf8)) ?? "")+"\n"+((try? String(contentsOf:work.appendingPathComponent("main.log"),encoding:.utf8)) ?? "")
             let pdf = work.appendingPathComponent("main.pdf")
-            guard p.terminationStatus == 0, FileManager.default.fileExists(atPath:pdf.path) else { throw CompositionFailure(summary:failureSummary(log:log,allowNetwork:allowNetwork),log:String(log.suffix(40000)),engine:engine) }
+            guard p.terminationStatus == 0, FileManager.default.fileExists(atPath:pdf.path) else { throw CompositionFailure(summary:failureSummary(log:log,allowNetwork:allowNetwork),log:String(log.suffix(40000)),engine:engine,diagnostics:CompositionDiagnostics.parse(log:log,sources:sources,workingDirectory:work)) }
             return Compilation(pdf:pdf,log:log,engine:engine,completedAt:Date(),elapsed:Date().timeIntervalSince(started))
         } onCancel: { if p.isRunning { p.terminate() } }
     }

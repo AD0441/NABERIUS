@@ -48,6 +48,19 @@ struct Recent: Codable, Identifiable {
     private let preferences:UserDefaults
     var compilation: Compilation?
     var failedComposition:CompositionFailure?
+    var preparingResources=false
+    var resourceMessage:String?
+    var canPrepareResources:Bool {document != nil && failedComposition?.canPrepareResources==true}
+    private var failedEquationID:UUID?
+    func showResourcePreparation() {
+        error=nil
+        sheet = .resources
+    }
+    func prepareLaTeXResources() {
+        guard document != nil,!compiling else{return}
+        error=nil
+        compile(allowNetwork:true,presentProof:false)
+    }
     var pdfNavigation:PDFNavigationRequest?
     var synchronizationMessage:String?
     var synchronizing=false
@@ -90,7 +103,13 @@ struct Recent: Codable, Identifiable {
     private var retainedProofs:[Compilation]=[]
     private var diskTask: Task<Void,Never>?
     private var journalTask:Task<Void,Never>?
-    private var editVersion = 0
+    private(set) var editVersion = 0
+    var showReview=false
+    var review:DocumentReview?
+    var compositionReview:CompositionReview?
+    var reviewReference:ReviewReferenceRequest?
+    var reviewing=false
+    var reviewTask:Task<Void,Never>?
     private var lastTypingTime=Date.distantPast
     private var lastTypingBlock:UUID?
     private var lastTypingEnd=0
@@ -98,7 +117,7 @@ struct Recent: Codable, Identifiable {
     private var saving = false
     private let logger = Logger(subsystem:"cl.sebastianpasten.Naberius",category:"Document")
     let support: URL
-    enum Sheet: String, Identifiable { case templates, library, insert, citation, link, reference, about, export, recovery, diagnostic; var id: String { rawValue } }
+    enum Sheet: String, Identifiable { case templates, library, insert, citation, link, reference, about, export, recovery, diagnostic, abstractEditor, resources; var id: String { rawValue } }
     init(supportDirectory:URL? = nil,compilationService:(any DocumentCompiling)? = nil,preferences:UserDefaults? = nil,navigationService:(any PDFNavigating)?=nil) {
         self.compilationService=compilationService ?? SystemDocumentCompiler()
         self.navigationService=navigationService ?? SystemPDFNavigator()
@@ -116,7 +135,8 @@ struct Recent: Codable, Identifiable {
         else if UserDefaults.standard.bool(forKey:"reopenLast"),let last=recent.first,FileManager.default.fileExists(atPath:last.path){open(URL(fileURLWithPath:last.path))}
     }
     func new(template: DocumentTemplate? = nil, example: Bool = false) {
-        editor?.finishTableEditing();flushRecovery();documentOperation=UUID();cancelCompile();discardProofs();previewURL=nil;compilation=nil;previewIssue=nil;failedComposition=nil;failedPreviewVersion=nil;showProof=false;proofPage=0;proofPageCount=0
+        resetReview()
+        editor?.finishEquationEditing();editor?.finishTableEditing();flushRecovery();documentOperation=UUID();cancelCompile();discardProofs();previewURL=nil;compilation=nil;previewIssue=nil;failedComposition=nil;failedPreviewVersion=nil;showProof=false;proofPage=0;proofPageCount=0
         let chosen=template ?? templates.first(where:{$0.id == UserDefaults.standard.string(forKey:"defaultTemplateID")}) ?? DocumentTemplate.builtins[0]
         if let package=chosen.package {
             var draft=NabDocument(template:chosen);draft.metadata=package.initialMetadata()
@@ -134,10 +154,10 @@ struct Recent: Codable, Identifiable {
         if showProof {showProof=false}
         guard let editor else{return}
         editor.attributedString().enumerateAttribute(NSAttributedString.Key("nab.block"),in:NSRange(location:0,length:editor.string.utf16.count)){value,range,stop in
-            if value as? String == blockID.uuidString {self.selectedBlock=blockID;editor.setSelectedRange(NSRange(location:range.location,length:highlight ? range.length : 0));editor.scrollRangeToVisible(editor.selectedRange());editor.window?.makeFirstResponder(editor);stop.pointee=true}
+            if value as? String == blockID.uuidString {self.selectedBlock=blockID;editor.revealRange(NSRange(location:range.location,length:highlight ? range.length : 0));stop.pointee=true}
         }
     }
-    func goHome(){editor?.finishTableEditing();flushRecovery();documentOperation=UUID();document=nil;cancelCompile();discardProofs()}
+    func goHome(){resetReview();editor?.finishEquationEditing();editor?.finishTableEditing();flushRecovery();documentOperation=UUID();document=nil;cancelCompile();discardProofs()}
     func openPanel() {
         guard openFilePanel == nil else { return }
         let panel = NSOpenPanel()
@@ -160,12 +180,12 @@ struct Recent: Codable, Identifiable {
         }
     }
     func open(_ url: URL, recovered: Bool = false) {
-        editor?.finishTableEditing();flushRecovery();let operation=UUID();documentOperation=operation;cancelCompile()
+        editor?.finishEquationEditing();editor?.finishTableEditing();flushRecovery();let operation=UUID();documentOperation=operation;cancelCompile()
         Task { do {
             let (stored, hash) = try await disk.read(url)
             let d = recovered ? try await disk.readRecovery(url) : stored
             guard documentOperation==operation else{return}
-            self.discardProofs();self.previewURL=nil;self.compilation=nil;self.previewIssue=nil;self.failedComposition=nil;self.failedPreviewVersion=nil;self.showProof=false;self.proofPage=0;self.proofPageCount=0;self.document = d; self.currentURL = recovered ? nil : url; self.expected = recovered ? nil : hash; self.undo.removeAllActions(); self.revision += 1; self.status = recovered ? L10n.text("Version recuperada · guarda una copia") : "Guardado"; self.selectedNode = nil
+            self.resetReview();self.discardProofs();self.previewURL=nil;self.compilation=nil;self.previewIssue=nil;self.failedComposition=nil;self.failedPreviewVersion=nil;self.showProof=false;self.proofPage=0;self.proofPageCount=0;self.document = d; self.currentURL = recovered ? nil : url; self.expected = recovered ? nil : hash; self.undo.removeAllActions(); self.revision += 1; self.status = recovered ? L10n.text("Version recuperada · guarda una copia") : "Guardado"; self.selectedNode = nil
             if !recovered { self.recordRecent(url,title:d.metadata.title) }; self.refreshCitations();self.restorePreferredEditorMode()
         } catch { self.error = error.localizedDescription } }
     }
@@ -200,6 +220,7 @@ struct Recent: Codable, Identifiable {
     }
     func changed() {
         cancelNavigation()
+        resourceMessage=nil
         editVersion += 1; status = currentURL == nil ? L10n.text("Sin guardar · recuperación local") : L10n.text("Cambios sin guardar")
         if automaticCompilation {cancelCompile()}
         scheduleAutomaticPreview()
@@ -318,6 +339,7 @@ struct Recent: Codable, Identifiable {
         setEditorMode(EditorMode(rawValue:preferences.string(forKey:"preferredEditorMode") ?? "writing") ?? .writing,persist:false)
     }
     func setEditorMode(_ mode:EditorMode,persist:Bool=true) {
+        if mode == .pdf {editor?.finishEquationEditing();editor?.finishTableEditing()}
         editorMode=mode
         if persist {preferences.set(mode.rawValue,forKey:"preferredEditorMode")}
         automaticTask?.cancel()
@@ -353,14 +375,16 @@ struct Recent: Codable, Identifiable {
         }
     }
     func openProof() {
-        editor?.finishTableEditing();setEditorMode(.pdf)
+        editor?.finishEquationEditing();editor?.finishTableEditing();setEditorMode(.pdf)
         if previewURL == nil && !compiling {compile()}
     }
     func compile(allowNetwork:Bool=false,presentProof:Bool=true,automatic:Bool=false) {
-        if !automatic {editor?.finishTableEditing()}
+        if !automatic {editor?.finishEquationEditing();editor?.finishTableEditing()}
         guard let d=document,!compiling else{return}
         if presentProof && editorMode != .combined {setEditorMode(.pdf,persist:false)}
         guard let engine=compilationService.engine() else {
+            failedComposition=nil
+            recordCompositionReview(document:d,version:editVersion,findings:[],log:"",failure:NabError.missingEngine.localizedDescription)
             if automatic {previewIssue=NabError.missingEngine.localizedDescription;failedPreviewVersion=editVersion}
             else {error=NabError.missingEngine.localizedDescription}
             return
@@ -368,27 +392,42 @@ struct Recent: Codable, Identifiable {
         automaticTask?.cancel()
         let version=editVersion,token=UUID();compileToken=token
         compiling=true;automaticCompilation=automatic;previewIssue=nil
+        preparingResources=allowNetwork
+        if allowNetwork {resourceMessage=L10n.text("Preparando recursos de LaTeX…")}
         compileTask=Task {
             defer {
                 if compileToken==token {
-                    compiling=false;automaticCompilation=false
+                    compiling=false;automaticCompilation=false;preparingResources=false
                     if editorMode == .combined,proofNeedsUpdate,failedPreviewVersion != editVersion {scheduleAutomaticPreview()}
                 }
             }
             do {
-                let result=try await compilationService.run(d,engine,allowNetwork)
+                if allowNetwork {
+                    try await compilationService.prepareResources(d,engine)
+                    try Task.checkCancellation()
+                    guard compileToken==token,document?.id==d.id else{return}
+                    resourceMessage=L10n.text("Verificando el PDF sin conexión…")
+                }
+                let result=try await compilationService.run(d,engine,false)
                 guard compileToken==token,document?.id==d.id,!Task.isCancelled else{await Composer.discard(result);return}
                 retainedProofs.append(result)
                 if retainedProofs.count>2 {let expired=retainedProofs.removeFirst();Task {await Composer.discard(expired)}}
                 cancelNavigation()
+                recordCompositionReview(document:d,version:version,findings:result.diagnostics,log:result.log)
                 previewURL=result.pdf;compilation=result;failedComposition=nil;previewVersion=version;failedPreviewVersion=nil;previewIssue=nil
                 proofPageCount=PDFDocument(url:result.pdf)?.pageCount ?? 0
                 proofPage=min(proofPage,max(0,proofPageCount-1))
+                if allowNetwork {
+                    resourceMessage=L10n.text("Recursos preparados. PDF verificado sin conexión.")
+                    if let id=failedEquationID {failedEquationID=nil;renderEquation(id)}
+                }
             } catch {
                 if compileToken==token,!Task.isCancelled {
                     failedComposition=error as? CompositionFailure;failedPreviewVersion=version
-                    if automatic {previewIssue=error.localizedDescription}
-                    else {self.error=error.localizedDescription}
+                    recordCompositionReview(document:d,version:version,findings:failedComposition?.diagnostics ?? [],log:failedComposition?.log ?? "",failure:error.localizedDescription)
+                    if allowNetwork {resourceMessage=L10n.text("La preparación no terminó. Puedes volver a intentarlo.")}
+                    previewIssue=error.localizedDescription
+                    if !automatic {self.error=error.localizedDescription}
                 }
             }
         }
@@ -403,7 +442,7 @@ struct Recent: Codable, Identifiable {
         return map
     }
     func locateSelectionInPDF() {
-        editor?.finishTableEditing()
+        editor?.finishEquationEditing();editor?.finishTableEditing()
         guard let blockID=selectedBlock else {synchronizationMessage=L10n.text("Selecciona un párrafo en el editor para localizarlo en el PDF.");return}
         setEditorMode(.combined)
         guard let map=navigationMap() else{return}
@@ -469,11 +508,12 @@ struct Recent: Codable, Identifiable {
             defer { renderingEquation = false }
             do {
                 let result=try await Composer.compileMath(math,engine:engine)
+                defer {Task {await Composer.discard(result)}}
                 guard !Task.isCancelled, document?.id == documentID else{return}
                 let image=try EquationTypesetter.image(from:result.pdf)
                 if equationImages.count >= 32 { equationImages.removeAll() }
                 equationImages[math]=image;revision += 1
-            } catch {if !Task.isCancelled {self.failedComposition=error as? CompositionFailure;self.error=error.localizedDescription}}
+            } catch {if !Task.isCancelled {self.failedEquationID=id;self.failedComposition=error as? CompositionFailure;self.error=error.localizedDescription}}
         }
     }
     private func discardProofs() {
@@ -483,10 +523,10 @@ struct Recent: Codable, Identifiable {
     func cancelCompile() {
         cancelNavigation()
         automaticTask?.cancel();compileTask?.cancel();equationTask?.cancel()
-        compileToken=UUID();compiling=false;automaticCompilation=false
+        compileToken=UUID();compiling=false;automaticCompilation=false;preparingResources=false;resourceMessage=nil;failedEquationID=nil
     }
     func waitForPreviewForTesting()async {await automaticTask?.value;await compileTask?.value}
-    func autosaveForTestingCleanup() {navigationTask?.cancel();autosave?.cancel();citationTask?.cancel();automaticTask?.cancel();compileTask?.cancel()}
+    func autosaveForTestingCleanup() {reviewTask?.cancel();navigationTask?.cancel();autosave?.cancel();citationTask?.cancel();automaticTask?.cancel();compileTask?.cancel()}
     func exportProject() {
         guard let d = document else { return }; let p = NSOpenPanel(); p.canChooseFiles = false; p.canChooseDirectories = true; p.canCreateDirectories = true; p.message = L10n.text("Selecciona la carpeta donde crear el proyecto LaTeX.")
         guard p.runModal() == .OK, let root = p.url else { return }
