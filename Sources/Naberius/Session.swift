@@ -25,6 +25,12 @@ struct Recent: Codable, Identifiable {
     var pageMode = true
     var zoom=1.0
     var focusMode = false
+    var typewriterMode=false
+    var selectionText=""
+    var writingMetrics=WritingMetrics("")
+    private var metricsTask:Task<Void,Never>?
+    var showCounts=false
+    var showCitationCard=false
     var inspector = false
     var showLibrary = false
     var showFind = false
@@ -46,6 +52,7 @@ struct Recent: Codable, Identifiable {
     private var automaticCompilation=false
     private let compilationService:any DocumentCompiling
     private let preferences:UserDefaults
+    let mathPalette:MathPaletteState
     var compilation: Compilation?
     var failedComposition:CompositionFailure?
     var preparingResources=false
@@ -117,11 +124,14 @@ struct Recent: Codable, Identifiable {
     private var saving = false
     private let logger = Logger(subsystem:"cl.sebastianpasten.Naberius",category:"Document")
     let support: URL
-    enum Sheet: String, Identifiable { case templates, library, insert, citation, link, reference, about, export, recovery, diagnostic, abstractEditor, resources; var id: String { rawValue } }
+    enum Sheet: String, Identifiable { case templates, library, insert, citation, link, reference, about, export, recovery, diagnostic, abstractEditor, resources, history, notes, markdown, editorial; var id: String { rawValue } }
     init(supportDirectory:URL? = nil,compilationService:(any DocumentCompiling)? = nil,preferences:UserDefaults? = nil,navigationService:(any PDFNavigating)?=nil) {
         self.compilationService=compilationService ?? SystemDocumentCompiler()
         self.navigationService=navigationService ?? SystemPDFNavigator()
-        self.preferences=preferences ?? .standard
+        let chosenPreferences=preferences ?? UserDefaults.standard
+        self.preferences=chosenPreferences
+        self.mathPalette=MathPaletteState(preferences:chosenPreferences)
+        typewriterMode=self.preferences.bool(forKey:"typewriterMode")
         automaticPreview=self.preferences.object(forKey:"automaticPreview") as? Bool ?? true
         previewDelay=self.preferences.object(forKey:"previewDelay") as? Double ?? 4.0
         support = supportDirectory ?? FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("Naberius")
@@ -135,7 +145,7 @@ struct Recent: Codable, Identifiable {
         else if UserDefaults.standard.bool(forKey:"reopenLast"),let last=recent.first,FileManager.default.fileExists(atPath:last.path){open(URL(fileURLWithPath:last.path))}
     }
     func new(template: DocumentTemplate? = nil, example: Bool = false) {
-        resetReview()
+        resetReview();selectionText="";writingMetrics=WritingMetrics("");showCitationCard=false
         editor?.finishEquationEditing();editor?.finishTableEditing();flushRecovery();documentOperation=UUID();cancelCompile();discardProofs();previewURL=nil;compilation=nil;previewIssue=nil;failedComposition=nil;failedPreviewVersion=nil;showProof=false;proofPage=0;proofPageCount=0
         let chosen=template ?? templates.first(where:{$0.id == UserDefaults.standard.string(forKey:"defaultTemplateID")}) ?? DocumentTemplate.builtins[0]
         if let package=chosen.package {
@@ -157,7 +167,7 @@ struct Recent: Codable, Identifiable {
             if value as? String == blockID.uuidString {self.selectedBlock=blockID;editor.revealRange(NSRange(location:range.location,length:highlight ? range.length : 0));stop.pointee=true}
         }
     }
-    func goHome(){resetReview();editor?.finishEquationEditing();editor?.finishTableEditing();flushRecovery();documentOperation=UUID();document=nil;cancelCompile();discardProofs()}
+    func goHome(){resetReview();editor?.finishEquationEditing();editor?.finishTableEditing();flushRecovery();documentOperation=UUID();document=nil;metricsTask?.cancel();writingMetrics=WritingMetrics("");selectionText="";cancelCompile();discardProofs()}
     func openPanel() {
         guard openFilePanel == nil else { return }
         let panel = NSOpenPanel()
@@ -185,10 +195,11 @@ struct Recent: Codable, Identifiable {
             let (stored, hash) = try await disk.read(url)
             let d = recovered ? try await disk.readRecovery(url) : stored
             guard documentOperation==operation else{return}
-            self.resetReview();self.discardProofs();self.previewURL=nil;self.compilation=nil;self.previewIssue=nil;self.failedComposition=nil;self.failedPreviewVersion=nil;self.showProof=false;self.proofPage=0;self.proofPageCount=0;self.document = d; self.currentURL = recovered ? nil : url; self.expected = recovered ? nil : hash; self.undo.removeAllActions(); self.revision += 1; self.status = recovered ? L10n.text("Version recuperada · guarda una copia") : "Guardado"; self.selectedNode = nil
+            self.resetReview();self.discardProofs();self.previewURL=nil;self.compilation=nil;self.previewIssue=nil;self.failedComposition=nil;self.failedPreviewVersion=nil;self.showProof=false;self.proofPage=0;self.proofPageCount=0;self.document = d; self.currentURL = recovered ? nil : url; self.expected = recovered ? nil : hash; self.undo.removeAllActions(); self.revision += 1; self.status = recovered ? L10n.text("Version recuperada · guarda una copia") : "Guardado"; self.selectedNode = nil;self.selectedBlock=nil;self.selectionText="";self.writingMetrics=WritingMetrics("");self.showCitationCard=false;self.changedAfterOpen()
             if !recovered { self.recordRecent(url,title:d.metadata.title) }; self.refreshCitations();self.restorePreferredEditorMode()
         } catch { self.error = error.localizedDescription } }
     }
+    private func changedAfterOpen() {editVersion += 1;cancelNavigation();scheduleMetrics()}
     func mutate(_ title: String = L10n.text("Editar documento"), registerUndo:Bool = true, _ body: (inout NabDocument)->Void) {
         guard var d = document else { return }; let old = d; body(&d)
         if d.template.package != nil {
@@ -221,12 +232,20 @@ struct Recent: Codable, Identifiable {
     func changed() {
         cancelNavigation()
         resourceMessage=nil
-        editVersion += 1; status = currentURL == nil ? L10n.text("Sin guardar · recuperación local") : L10n.text("Cambios sin guardar")
+        editVersion += 1;scheduleMetrics(); status = currentURL == nil ? L10n.text("Sin guardar · recuperación local") : L10n.text("Cambios sin guardar")
         if automaticCompilation {cancelCompile()}
         scheduleAutomaticPreview()
         autosave?.cancel(); let id = document?.id
         autosave = Task { do { try await Task.sleep(for:.seconds(2)); guard document?.id == id else { return }; await persist(forcePanel:false) } catch {} }
     }
+    private func scheduleMetrics() {
+        metricsTask?.cancel()
+        guard let snapshot=document else{writingMetrics=WritingMetrics("");return}
+        let version=editVersion
+        metricsTask=Task {do {try await Task.sleep(for:.milliseconds(300));let result=await Self.count(snapshot);guard !Task.isCancelled,document?.id==snapshot.id,editVersion==version else{return};writingMetrics=result}catch{}}
+    }
+    @concurrent private static func count(_ snapshot:NabDocument)async->WritingMetrics {WritingMetrics(snapshot.blocks.map(\.text).joined(separator:"\n"))}
+    func waitForMetricsForTesting()async {await metricsTask?.value}
     private func queueJournal(_ snapshot:NabDocument) {
         let previous=journalTask,directory=support.appendingPathComponent("Recovery")
         journalTask=Task {await previous?.value;do{try await disk.journal(snapshot,directory:directory)}catch{self.error=L10n.text("No se pudo persistir el diario de recuperación: ")+error.localizedDescription}}
@@ -525,8 +544,15 @@ struct Recent: Codable, Identifiable {
         automaticTask?.cancel();compileTask?.cancel();equationTask?.cancel()
         compileToken=UUID();compiling=false;automaticCompilation=false;preparingResources=false;resourceMessage=nil;failedEquationID=nil
     }
+    func waitForEquationForTesting()async {await equationTask?.value}
     func waitForPreviewForTesting()async {await automaticTask?.value;await compileTask?.value}
-    func autosaveForTestingCleanup() {reviewTask?.cancel();navigationTask?.cancel();autosave?.cancel();citationTask?.cancel();automaticTask?.cancel();compileTask?.cancel()}
+    func autosaveForTestingCleanup() {metricsTask?.cancel();reviewTask?.cancel();navigationTask?.cancel();autosave?.cancel();citationTask?.cancel();automaticTask?.cancel();compileTask?.cancel()}
+    func setTypewriterMode(_ enabled:Bool) {typewriterMode=enabled;preferences.set(enabled,forKey:"typewriterMode")}
+    func openCheckpoint(_ snapshot:NabDocument) {
+        new(template:snapshot.template)
+        document=snapshot;currentURL=nil;expected=nil;selectedBlock=nil;selectedNode=nil;selectionText="";restoreSelection=true
+        undo.removeAllActions();revision += 1;queueJournal(snapshot);refreshCitations();changed()
+    }
     func exportProject() {
         guard let d = document else { return }; let p = NSOpenPanel(); p.canChooseFiles = false; p.canChooseDirectories = true; p.canCreateDirectories = true; p.message = L10n.text("Selecciona la carpeta donde crear el proyecto LaTeX.")
         guard p.runModal() == .OK, let root = p.url else { return }

@@ -1,3 +1,13 @@
+# Presentación actual — Naberius 0.13.0
+
+La portada principal vigente es [photographic-cover.png](assets/promo/photographic-cover.png), aprobada para la familia de aplicaciones. Se conserva su [procedencia](assets/promo/photographic-cover.md). Las composiciones geométricas y la primera fotografía del escritorio descritas abajo son antecedentes y material de capacidades, no la portada actual.
+
+La página principal de GitHub incorpora [notas de revisión](writing-tools/notes-light.png) e [historial oscuro](writing-tools/history-dark.png) de 0.13.0. Son vistas nativas con datos sintéticos; no fotografías del Mac ni documentos del usuario. [Índice de capturas](writing-tools/README.md). Mantiene autoría, Ko-fi y «Simplicidad con impacto».
+
+Descripción breve para una ficha web: **Naberius reúne escritura visual, ecuaciones, tablas y bibliografía en una aplicación nativa para Mac. Compone PDF con LaTeX local, conserva tu documento en un archivo portable y permite revisar, guardar versiones y preparar un envío editorial sin interrumpir la escritura. Creado por Sebastián Pastén F.**
+
+## Material anterior y procedencia
+
 # Material para la web
 
 Preparado el 1 de noviembre de 2026 para la colección de [desarrollos de Sebastián Pastén](https://www.sebastianpasten.com/desarrollos-aplicaciones-para-mac-software-sdr). Mantiene el formato de sus fichas: nombre, frase breve, descripción, compatibilidad y enlace.

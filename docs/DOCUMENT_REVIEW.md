@@ -27,3 +27,5 @@ Todo el análisis es local y no necesita cuenta, IA ni consultas de DOI. La revi
 El analizador reconoce patrones de Tectonic/LaTeX, no todos los mensajes posibles de cualquier clase. Los avisos sin ubicación explícita mantienen explicación y registro. No hay diagnóstico carácter por carácter ni análisis semántico del contenido académico. Colecciones, etiquetas y filtros bibliográficos avanzados siguen fuera de este lote.
 
 La evidencia nativa de prueba y sus límites se describen en [TESTING.md](TESTING.md). Las capturas programáticas con un documento sintético permiten revisar la distribución del panel; no sustituyen el recorrido de ratón/teclado en una sesión de pantalla.
+
+Desde 0.9.1 se agrupan los avisos multilínea de paquetes y el contexto de errores. Los avisos de fuentes y espaciado se reconocen como advertencias, y los fallos fatales conservan su nivel de error. Se diferencian archivos distintos aunque emitan el mismo mensaje. Un tiempo agotado conserva el registro parcial y tiene su propia explicación; una cancelación explícita no se presenta como ese fallo. La inspiración y sus límites están en [OVERLEAF_REVIEW.md](research/OVERLEAF_REVIEW.md).

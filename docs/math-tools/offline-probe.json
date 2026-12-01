@@ -1,0 +1,65 @@
+{
+  "networkDenied": true,
+  "buildResourceBundleHidden": true,
+  "validFamilies": 5,
+  "results": [
+    {
+      "height": 92,
+      "bytes": 2387,
+      "width": 126,
+      "formula": "\\frac{\\sqrt{x+1}}{2}",
+      "milliseconds": 72.655
+    },
+    {
+      "height": 103,
+      "bytes": 2634,
+      "width": 90,
+      "formula": "\\sum_{i=1}^{n}{x}",
+      "milliseconds": 2.468625
+    },
+    {
+      "height": 107,
+      "bytes": 3061,
+      "width": 138,
+      "formula": "\\int_{0}^{1}{x}\\,\\mathrm{d}x",
+      "milliseconds": 2.015375
+    },
+    {
+      "height": 76,
+      "bytes": 2022,
+      "width": 127,
+      "formula": "\\begin{bmatrix}1 & 0 \\\\ 0 & 1\\end{bmatrix}",
+      "milliseconds": 2.324667
+    },
+    {
+      "height": 95,
+      "bytes": 2275,
+      "width": 97,
+      "formula": "\\begin{aligned}x &=1 \\\\ y &=2\\end{aligned}",
+      "milliseconds": 1.483833
+    },
+    {
+      "height": 0,
+      "bytes": 0,
+      "width": 0,
+      "error": "Invalid command \\textbackslash",
+      "formula": "\\text{\\textbackslash{}input}\\mathbb{R}",
+      "milliseconds": 0.049333
+    },
+    {
+      "height": 27,
+      "bytes": 286,
+      "width": 32,
+      "formula": "\\square",
+      "milliseconds": 0.796625
+    },
+    {
+      "height": 0,
+      "bytes": 0,
+      "width": 0,
+      "error": "Invalid command \\unknown",
+      "formula": "\\unknown{a}",
+      "milliseconds": 0.018417
+    }
+  ]
+}

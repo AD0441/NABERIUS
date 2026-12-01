@@ -71,9 +71,11 @@ struct TemplateSettings:View {
             }
         }
     }
+    init(session:Session,selectedTemplate:String?=nil) {self.session=session;_selected=State(initialValue:selectedTemplate)}
     private func details(_ template:DocumentTemplate)->some View {
         VStack(alignment:.leading,spacing:14) {
             TemplateMiniature(template:template).frame(width:100,height:140)
+            TemplateOriginLabel(template:template)
             Text(template.detail).foregroundStyle(.secondary)
             if let package=template.package {
                 Text(L10n.format("Clase: %@",package.plan.documentClass)).font(.headline)
@@ -95,14 +97,14 @@ struct TemplateSettings:View {
                 if package.plan.requiredEngine != "tectonic" || package.plan.bibliographyBackend=="biber" {
                     Label(L10n.text("Este paquete requiere LuaLaTeX o Biber. Puedes conservarlo y exportarlo; la composición integrada todavía no admite esas dependencias."),systemImage:"exclamationmark.triangle").font(.caption)
                 }
-                Text(L10n.text("El PDF usa las fuentes, márgenes y estilos de la clase editorial. La miniatura es la referencia incluida en el ZIP; comprueba el resultado con PDF LaTeX.")).font(.caption).foregroundStyle(.secondary)
+                Text(L10n.text("El PDF compuesto usa las fuentes, márgenes y estilos de la clase editorial. La referencia incluida y la prueba local tienen contenidos distintos.")).font(.caption).foregroundStyle(.secondary)
             } else {Text(L10n.format("%@, %@ pt · %@ mm",template.font,Int(template.fontSize),Int(template.marginMM))).font(.caption)}
             HStack {
                 Button(L10n.text("Duplicar")){var copy=template;copy.id=UUID().uuidString;copy.name += L10n.text(" · copia");copy.category="Personales";session.templates.append(copy);session.persistLocal();selected=copy.id}
                 Button(L10n.text("Personalizar…")){edit=template}
             }
             Button(defaultTemplateID==template.id ? L10n.text("Plantilla predeterminada") : L10n.text("Usar al crear documentos")){defaultTemplateID=template.id}.disabled(defaultTemplateID==template.id)
-            Button(L10n.text("Documento de prueba")){session.new(template:template,example:true);openWindow(id:"main")}
+            TemplateProofPanel(template:template,directory:session.support.appendingPathComponent("TemplateProofs"))
             if template.category != "Integradas" {
                 Button(L10n.text("Desinstalar"),role:.destructive){session.templates.removeAll{$0.id==template.id};if defaultTemplateID==template.id{defaultTemplateID="blank"};session.persistLocal()}
             } else {

@@ -16,5 +16,7 @@ jobs:
         run: python3 script/sync_localization.py --check
       - name: Native and core tests
         run: ./script/test.sh
+      - name: Prepare pinned Apple Silicon engine
+        run: python3 script/prepare_engine.py --download
       - name: Build and validate app bundle
         run: ./script/build_and_run.sh --build-only

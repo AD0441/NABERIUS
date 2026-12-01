@@ -42,7 +42,7 @@ extension Session {
     }
     func recordCompositionReview(document:NabDocument,version:Int,findings:[ReviewDiagnostic],log:String,failure:String?=nil) {
         var items=findings
-        if items.isEmpty,let failure {items=[.init(id:"tex-failure",severity:.error,title:L10n.text("Error de composición"),detail:failure,evidence:String(log.suffix(4000)))]}
+        if !items.contains(where:{$0.severity == .error}),let failure {items.append(.init(id:"tex-failure",severity:.error,title:L10n.text("Error de composición"),detail:failure,evidence:String(log.suffix(4000))))}
         compositionReview=CompositionReview(documentID:document.id,version:version,findings:items,log:log)
     }
     /// Navigation uses current model identity and the exact attributed object range.

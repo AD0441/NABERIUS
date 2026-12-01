@@ -1,0 +1,2 @@
+Altered manifest rejected before composition; original restored.
+Swift/ErrorType.swift:254: Fatal error: Error raised at top level: NaberiusCore.NabError.invalid("El motor incluido no supera la comprobación de integridad. Vuelve a instalar Naberius.")

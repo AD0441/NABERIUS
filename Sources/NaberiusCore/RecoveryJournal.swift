@@ -10,6 +10,7 @@ struct RecoveryDelta:Codable,Sendable {
     var references:[Reference]?
     var metadata:Metadata?
     var template:DocumentTemplate?
+    var reviewNotes:[ReviewNote]?
     var cursor:Cursor
     var modified:Date
     init(from old:NabDocument,to new:NabDocument) {
@@ -17,6 +18,7 @@ struct RecoveryDelta:Codable,Sendable {
         changedBlocks=new.blocks.filter{previous[$0.id] != $0}
         order=old.blocks.map(\.id)==new.blocks.map(\.id) ? nil : new.blocks.map(\.id)
         nodes=old.nodes==new.nodes ? nil : new.nodes;assets=old.assets==new.assets ? nil : new.assets;references=old.references==new.references ? nil : new.references
+        reviewNotes=old.reviewNotes==new.reviewNotes ? nil : (new.reviewNotes ?? [])
         metadata=old.metadata==new.metadata ? nil : new.metadata;template=old.template==new.template ? nil : new.template;cursor=new.cursor;modified=new.modified
     }
     func apply(to d:inout NabDocument)throws {
@@ -26,6 +28,7 @@ struct RecoveryDelta:Codable,Sendable {
         let ids=order ?? d.blocks.map(\.id)
         guard ids.allSatisfy({blocks[$0] != nil}),Set(ids).count==ids.count else{throw NabError.invalid(L10n.text("El diario de recuperación contiene una transacción inválida."))}
         d.blocks=ids.compactMap{blocks[$0]};if let nodes{d.nodes=nodes};if let assets{d.assets=assets};if let references{d.references=references};if let metadata{d.metadata=metadata};if let template{d.template=template};d.cursor=cursor;d.modified=modified
+        if let reviewNotes {d.reviewNotes=reviewNotes}
         d.schemaVersion=max(d.schemaVersion,d.minimumSchemaVersion)
     }
 }

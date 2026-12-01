@@ -1,0 +1,64 @@
+{
+  "reviewDate": "2026-11-29",
+  "repository": "https://github.com/overleaf/overleaf",
+  "commit": "e039ad26c5bf5422eb57b89fc7e57c75055e631d",
+  "commitDate": "2026-09-17T12:08:31Z",
+  "gitTree": "2a1d09e7c188c21c5fbb7ce8fc5258b46b195bb4",
+  "mode": "Available source code; direct static inspection through GitHub connector",
+  "originalExecuted": false,
+  "providerEvidenceIDs": [],
+  "implementation": "Independent native Swift implementation; no Overleaf source files, assets or services bundled",
+  "sources": [
+    {
+      "path": "services/web/frontend/js/ide/log-parser/latex-log-parser.ts",
+      "blobSHA": "785732586cbf05b08b95444248520173473d54df",
+      "url": "https://github.com/overleaf/overleaf/blob/e039ad26c5bf5422eb57b89fc7e57c75055e631d/services/web/frontend/js/ide/log-parser/latex-log-parser.ts"
+    },
+    {
+      "path": "services/web/frontend/js/features/pdf-preview/components/error-logs.tsx",
+      "blobSHA": "24615af2e56a693407ef08b1089a29906f006703",
+      "url": "https://github.com/overleaf/overleaf/blob/e039ad26c5bf5422eb57b89fc7e57c75055e631d/services/web/frontend/js/features/pdf-preview/components/error-logs.tsx"
+    },
+    {
+      "path": "services/web/frontend/js/shared/context/local-compile-context.tsx",
+      "blobSHA": "a5f527b017066ff07a1610e788e5152a1110641e",
+      "url": "https://github.com/overleaf/overleaf/blob/e039ad26c5bf5422eb57b89fc7e57c75055e631d/services/web/frontend/js/shared/context/local-compile-context.tsx"
+    },
+    {
+      "path": "services/web/frontend/js/features/pdf-preview/util/output-files.ts",
+      "blobSHA": "f869311d29099d84bc22f883c48a911c4fbb7ec5",
+      "url": "https://github.com/overleaf/overleaf/blob/e039ad26c5bf5422eb57b89fc7e57c75055e631d/services/web/frontend/js/features/pdf-preview/util/output-files.ts"
+    },
+    {
+      "path": "services/clsi/app/js/LocalCommandRunner.js",
+      "blobSHA": "e3f2463e600f3454b8a6eeaa00d1e388710e9f85",
+      "url": "https://github.com/overleaf/overleaf/blob/e039ad26c5bf5422eb57b89fc7e57c75055e631d/services/clsi/app/js/LocalCommandRunner.js"
+    },
+    {
+      "path": "services/clsi/app/js/LatexRunner.js",
+      "blobSHA": "ed5d1f8b4bed83f8041a2142379d7936cd3a3873",
+      "url": "https://github.com/overleaf/overleaf/blob/e039ad26c5bf5422eb57b89fc7e57c75055e631d/services/clsi/app/js/LatexRunner.js"
+    },
+    {
+      "path": "services/web/frontend/js/features/word-count-modal/utils/segmenters.ts",
+      "blobSHA": "7e52e1e6fa65ac49250e9669c6545eaad46d8207",
+      "url": "https://github.com/overleaf/overleaf/blob/e039ad26c5bf5422eb57b89fc7e57c75055e631d/services/web/frontend/js/features/word-count-modal/utils/segmenters.ts"
+    },
+    {
+      "path": "services/web/frontend/js/features/word-count-modal/utils/count-words-in-file.ts",
+      "blobSHA": "e022a56e16aea71b4b476afca7e3e42b9ea602cf",
+      "url": "https://github.com/overleaf/overleaf/blob/e039ad26c5bf5422eb57b89fc7e57c75055e631d/services/web/frontend/js/features/word-count-modal/utils/count-words-in-file.ts"
+    },
+    {
+      "path": "services/web/frontend/js/features/ide-settings/components/compiler-settings/root-document-setting.tsx",
+      "blobSHA": "5ae774578549b510ec581d4e1199ead99d7eaff6",
+      "url": "https://github.com/overleaf/overleaf/blob/e039ad26c5bf5422eb57b89fc7e57c75055e631d/services/web/frontend/js/features/ide-settings/components/compiler-settings/root-document-setting.tsx"
+    }
+  ],
+  "limitations": [
+    "Static inspection does not establish hosted Overleaf runtime behavior",
+    "No comparison of original running interface",
+    "TeX navigation remains restricted to explicit generated file:line locations",
+    "No Overleaf services, Docker runtime, telemetry, accounts or AI introduced"
+  ]
+}

@@ -6,9 +6,9 @@
   <p>
     <img alt="macOS 14 o posterior" src="https://img.shields.io/badge/macOS-14%2B-183B4A?style=flat-square&amp;logo=apple&amp;logoColor=white">
     <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple_Silicon-arm64-365D72?style=flat-square">
-    <img alt="Código 0.9.0" src="https://img.shields.io/badge/c%C3%B3digo-0.9.0-58616B?style=flat-square">
+    <img alt="Código 0.13.0" src="https://img.shields.io/badge/c%C3%B3digo-0.13.0-58616B?style=flat-square">
   </p>
-  <p><a href="https://github.com/AD0441/NABERIUS/releases/tag/v0.7.0">Descargar 0.7.0</a> · <a href="#qué-nos-diferencia">Ventajas</a> · <a href="#en-uso">En uso</a> · <a href="#empezar">Empezar</a> · <a href="docs/LIMITATIONS.md">Alcance</a> · <a href="https://ko-fi.com/C0C51WQ1T0">Apoyar</a></p>
+  <p><a href="https://github.com/AD0441/NABERIUS/releases/tag/v0.13.0">Descargar 0.13.0</a> · <a href="#qué-nos-diferencia">Ventajas</a> · <a href="#en-uso">En uso</a> · <a href="#empezar">Empezar</a> · <a href="docs/LIMITATIONS.md">Alcance</a> · <a href="https://ko-fi.com/C0C51WQ1T0">Apoyar</a></p>
 </div>
 
 ![NABERIUS: aplicación en su entorno de trabajo, logo sobre el nombre y eslogan. Simplicidad con impacto.](docs/assets/promo/photographic-cover.png)
@@ -19,9 +19,9 @@
 
 **Creado por Sebastián Pastén F.** Pertenece a la familia de [METATRON](https://github.com/AD0441/METATRON), [RAZIEL](https://github.com/AD0441/RAZIEL) y [PAIMON](https://github.com/AD0441/PAIMON): herramientas nativas, procesamiento local y apoyo voluntario.
 
-**Código actual: Naberius 0.9.0.** Incorpora edición dedicada del resumen, ecuaciones anidadas y matrices, operaciones de tablas desde la celda activa, escritura en dos columnas y el panel local «Revisar documento». Los avisos de composición conservan su versión y permiten localizar un párrafo solo cuando existe una correspondencia comprobada. [Guía de revisión](docs/DOCUMENT_REVIEW.md) · [Pruebas y límites](docs/TESTING.md).
+**Naberius 0.13.0.** Tectonic incluido, escritura y PDF real, matemáticas visuales y pruebas de plantillas locales. Esta versión añade historial con nombre, notas de revisión con copia PDF anotada, ficha rápida de citas, conteos de escritura y exportación Markdown o ZIP editorial con informe. [Guía de las nuevas herramientas](docs/WRITING_AND_EXCHANGE.md) · [Motor y catálogo](docs/RUNTIME_AND_TEMPLATES.md) · [Herramientas matemáticas](docs/MATH_TOOLS.md).
 
-**Última descarga publicada: [Naberius 0.7.0 — versión preliminar para Apple Silicon](https://github.com/AD0441/NABERIUS/releases/tag/v0.7.0).** El código 0.9.0 puede compilarse con las instrucciones de «Empezar»; su paquete actualizado todavía no está publicado en Releases. [Descargar 0.7.0](https://github.com/AD0441/NABERIUS/releases/download/v0.7.0/Naberius.zip) · [Historial de cambios](CHANGELOG.md).
+**Descarga: [Naberius 0.13.0 — versión preliminar para Apple Silicon](https://github.com/AD0441/NABERIUS/releases/tag/v0.13.0).** Incluye Tectonic 0.17.0 arm64 y licencias. [ZIP](https://github.com/AD0441/NABERIUS/releases/download/v0.13.0/Naberius.zip) · [SHA-256](https://github.com/AD0441/NABERIUS/releases/download/v0.13.0/Naberius.zip.sha256) · [Cambios](CHANGELOG.md).
 
 ## Simplicidad con impacto
 
@@ -34,7 +34,7 @@ Compartimos una filosofía y una [identidad visual](docs/FAMILY.md); cada aplica
 | Lo que necesitas | Nuestra ventaja práctica | Alcance que debes conocer |
 | --- | --- | --- |
 | Escribir y componer sin separar el trabajo | Editor visual, tablas, ecuaciones y bibliografía junto al PDF compuesto por LaTeX. | La página editable es orientativa; el PDF determina la composición final. |
-| Conservar el formato editorial y tus recursos | Plantillas ZIP y un archivo portable `.nab` con texto, imágenes y referencias; exportación del proyecto LaTeX. | Tectonic se instala por separado y la preparación inicial de paquetes puede requerir Internet. |
+| Conservar el formato editorial y tus recursos | Plantillas ZIP y un archivo portable `.nab` con texto, imágenes y referencias; exportación del proyecto LaTeX. | Tectonic está incluido para Apple Silicon; la preparación inicial de paquetes y fuentes usa una descarga explícita. |
 | Elegir un espacio propio para escribir | Aplicación nativa, documentos locales, sin cuenta ni telemetría. | La compatibilidad con macros y clases depende del paquete; revisa los avisos. |
 
 Si valoras la colaboración simultánea desde el navegador, [Overleaf](https://www.overleaf.com/about/features-overview) está orientado a ese trabajo y también ofrece edición visual. NABERIUS se centra en la escritura individual nativa y el proyecto local portable; no incluye coedición en tiempo real. La edición visual y LaTeX no son funciones exclusivas: la ventaja está en cómo se reúnen aquí. [Alcance real](docs/STATUS.md) · [Privacidad](docs/PRIVACY.md).
@@ -112,9 +112,26 @@ En **Biblioteca → Importar**, revisa registros, campos y advertencias antes de
 
 Haz doble clic en una tabla para editar sus celdas dentro del documento. **Tab / ⇧Tab** cambian de celda, **Intro** avanza de fila y **Esc** termina la edición. Tab en la última celda añade una fila hasta el límite de 200. La vista puede abreviar tablas largas; el PDF conserva sus filas. [Tipografía y composición](docs/TYPESETTING.md).
 
+## Revisar y compartir sin salir de tu Mac
+
+- **Historial con nombre.** Conserva un momento del trabajo y ábrelo como otra copia; el documento anterior queda en recuperación.
+- **Notas con destino.** Anota párrafos y objetos, resuelve pendientes y guarda una copia del PDF con comentarios estándar cuando su ubicación esté comprobada.
+- **Intercambio sencillo.** Exporta Markdown con recursos relativos o revisa el inventario del proyecto LaTeX antes de crear su ZIP editorial.
+- **Citas a mano.** Autor, título, año y localizador en una ficha; edita el registro del documento sin buscarlo en otra biblioteca.
+
+![Notas de revisión en Naberius 0.13.0](docs/writing-tools/notes-light.png)
+
+*Vista nativa con notas sintéticas; no corresponde a un manuscrito del usuario.*
+
+![Historial local en apariencia oscura](docs/writing-tools/history-dark.png)
+
+*Versiones con nombre, comparación de cantidades y apertura como copia.*
+
+[Uso y diferencias de exportación](docs/WRITING_AND_EXCHANGE.md). El historial es local; las notas viajan en el `.nab`. Markdown no conserva la maquetación de la revista. El ZIP editorial no certifica compatibilidad con arXiv.
+
 ## Empezar
 
-[Descargar Naberius 0.7.0 para Apple Silicon](https://github.com/AD0441/NABERIUS/releases/tag/v0.7.0) · [Comprobar SHA-256](https://github.com/AD0441/NABERIUS/releases/download/v0.7.0/Naberius.zip.sha256)
+[Descargar Naberius 0.13.0 para Apple Silicon](https://github.com/AD0441/NABERIUS/releases/tag/v0.13.0) · [Comprobar SHA-256](https://github.com/AD0441/NABERIUS/releases/download/v0.13.0/Naberius.zip.sha256)
 
 Requiere **macOS 14 o posterior**. La app se ha verificado en un Apple M1 con 8 GB; Intel no está verificado. El ZIP tiene firma local ad hoc y no está notarizado.
 
@@ -123,17 +140,18 @@ Requiere **macOS 14 o posterior**. La app se ha verificado en un Apple M1 con 8 
 3. Aplica estilos y añade tablas, figuras, ecuaciones o referencias desde los menús.
 4. Guarda con **⌘S** y elige **Editor + PDF** para revisar la composición.
 
-**Tectonic se instala por separado.** Puedes escribir y exportar el proyecto LaTeX sin el motor. Para producir el PDF, selecciona Tectonic en **Configuración → Composición** si no se detecta. La preparación inicial de paquetes puede requerir conexión y se inicia expresamente desde allí; después se utiliza la caché local.
+**El paquete 0.13.0 incluye Tectonic para Apple Silicon.** En **Configuración → Composición** se comprueban arquitectura, versión e integridad. «Preparar recursos…» descarga expresamente los paquetes y fuentes del documento y comprueba después su PDF sin red. [Motor y catálogo de plantillas](docs/RUNTIME_AND_TEMPLATES.md).
 
 Para compilar desde el código, usa Xcode con Swift 6.2 o posterior:
 
 ```sh
 git clone https://github.com/AD0441/NABERIUS.git
 cd NABERIUS
+python3 script/prepare_engine.py --download  # descarga oficial verificada, una vez
 ./script/build_and_run.sh
 ```
 
-El script crea y verifica el bundle, produce `dist/Naberius.zip` e instala `~/Applications/Naberius.app`. `--build-only` solo genera el ZIP; `NABERIUS_APP_DIR` permite elegir el destino de instalación.
+El script crea y verifica el bundle, produce `dist/Naberius.zip` e instala `/Applications/Naberius.app`. `--build-only` solo genera el ZIP; `NABERIUS_APP_DIR` permite elegir el destino de instalación. Cierra la app antes de reemplazarla; el instalador conserva la anterior en la Papelera y verifica la firma y el motor.
 
 ## Local por decisión
 
@@ -143,7 +161,7 @@ La interfaz usa SwiftUI, AppKit/TextKit y PDFKit. La composición y el trabajo d
 
 ## Validación
 
-La versión 0.7.0 pasó **108 pruebas** localmente, incluidas integraciones con Tectonic y SyncTeX reales, plantillas ZIP y pruebas AppKit. Se comprobaron en pantalla ambos sentidos de navegación, el bloqueo del PDF desactualizado y la renovación del mapa al recomponer. [CI](https://github.com/AD0441/NABERIUS/actions) · [Pruebas y evidencias](docs/TESTING.md).
+La versión 0.13.0 pasó **209 pruebas ejecutadas** (206 funcionales y tres escenarios de catálogo/captura; cinco optativas omitidas), con Swift Testing de archivo y recuperación, edición AppKit, PDFKit, Tectonic y SyncTeX reales. Las nuevas vistas se capturan con datos sintéticos en claro y oscuro; esto no equivale a una auditoría física completa de interacción. [CI](https://github.com/AD0441/NABERIUS/actions) · [Pruebas y evidencias](docs/TESTING.md).
 
 ```sh
 python3 script/sync_localization.py --check

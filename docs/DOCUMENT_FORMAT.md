@@ -43,3 +43,9 @@ Los nodos `figureList` y `tableList` conservan su UUID y posición en los bloque
 `MathExpression.structure` almacena un árbol opcional de términos con `kind`, `text`, `children`, `rows` y `columns`. Las fórmulas planas de documentos anteriores se abren con sus campos originales y se convierten a un árbol para editarlas. Solo las fórmulas con estructura almacenada requieren schema 5. Se conserva el UUID de la ecuación y las referencias que apuntan a él.
 
 La validación limita la profundidad a 16, los términos a 1024 y las matrices a 10 × 10. También verifica las dimensiones y la unicidad de los identificadores de fila y columna de cada tabla. Los fragmentos y el diario conservan las estructuras. Naberius 0.8.0 puede abrir los esquemas anteriores. Abrir schema 5 requiere 0.8.0 o posterior. El contenedor binario sigue siendo v1.
+
+## Schema 6 — notas de revisión (0.13.0)
+
+`reviewNotes` es opcional; los documentos antiguos sin este campo siguen siendo legibles. Cada nota conserva UUID, tipo de ancla (`block`/`node`), UUID de destino, texto, estado resuelto y fecha. Se admiten hasta 2000 notas de 8000 caracteres, con identificadores únicos. Una nota cuyo destino se eliminó se conserva para no perder el comentario. El diario admite altas, cambios y eliminación completa de notas.
+
+Un archivo con notas promueve el esquema a 6; no se degrada automáticamente si después se eliminan. El contenedor binario conserva v1. El historial explícito se guarda fuera del archivo, en `History/<UUID>`, con instantáneas .nab comprimidas dentro de un envoltorio con metadata y huella. No anida el historial ni altera las referencias al abrir una copia.

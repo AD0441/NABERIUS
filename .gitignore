@@ -13,3 +13,6 @@ dist/
 
 # User-provided journal packages and local review documents
 .local-template-review/
+
+# Reproducible, verified engine download cache
+.vendor/

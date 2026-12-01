@@ -11,6 +11,10 @@ struct SheetRouter:View {
             Divider()
             Group{switch sheet {
             case .abstractEditor:AbstractEditorView(session:session)
+            case .history:CheckpointView(session:session)
+            case .notes:ReviewNotesView(session:session)
+            case .markdown:PortableExportView(session:session,editorial:false)
+            case .editorial:PortableExportView(session:session,editorial:true)
             case .resources:LaTeXResourcesView(session:session)
             case .templates:TemplateCatalog(session:session)
             case .library:if session.bibliographyImport != nil {BibliographyImportView(session:session)} else {LibraryView(session:session)}
@@ -25,20 +29,20 @@ struct SheetRouter:View {
             }}.frame(maxWidth:.infinity,maxHeight:.infinity)
         }.frame(width:sheet == .export ? 900 : 700,height:sheet == .export ? 720 : 570).tint(Brand.accent)
     }
-    private var title:String {switch sheet{case .resources:L10n.text("Preparar recursos de LaTeX");case .abstractEditor:L10n.text("Resumen / Abstract");case .templates:L10n.text("Plantillas");case .library:session.bibliographyImport != nil ? L10n.text("Revisar importación") : L10n.text("Biblioteca");case .citation:L10n.text("Insertar cita");case .insert:L10n.text("Insertar tabla");case .link:L10n.text("Insertar enlace");case .reference:L10n.text("Referencia cruzada");case .about:L10n.text("Acerca de Naberius");case .export:L10n.text("Vista previa PDF");case .recovery:L10n.text("Recuperar documentos");case .diagnostic:L10n.text("Detalles de LaTeX")}}
+    private var title:String {switch sheet{case .history:L10n.text("Historial local");case .notes:L10n.text("Notas de revisión");case .markdown:L10n.text("Exportar Markdown");case .editorial:L10n.text("ZIP editorial");case .resources:L10n.text("Preparar recursos de LaTeX");case .abstractEditor:L10n.text("Resumen / Abstract");case .templates:L10n.text("Plantillas");case .library:session.bibliographyImport != nil ? L10n.text("Revisar importación") : L10n.text("Biblioteca");case .citation:L10n.text("Insertar cita");case .insert:L10n.text("Insertar tabla");case .link:L10n.text("Insertar enlace");case .reference:L10n.text("Referencia cruzada");case .about:L10n.text("Acerca de Naberius");case .export:L10n.text("Vista previa PDF");case .recovery:L10n.text("Recuperar documentos");case .diagnostic:L10n.text("Detalles de LaTeX")}}
 }
 struct TemplateCatalog:View {
     let session:Session
     @Environment(\.dismiss) private var dismiss
     var body:some View {
-        ScrollView {VStack(alignment:.leading,spacing:0){ForEach(session.templates){t in HStack(spacing:20){TemplateMiniature(template:t).frame(width:72,height:92);VStack(alignment:.leading,spacing:6){Text(t.name).font(.headline);Text(t.detail).font(.callout).foregroundStyle(.secondary);Text(L10n.format("%@ · versión %@",t.category,t.version)).font(.caption).foregroundStyle(.secondary)};Spacer();Button(session.document == nil ? L10n.text("Crear") : L10n.text("Aplicar")){if session.document == nil{session.new(template:t)}else{session.mutate(L10n.text("Cambiar plantilla")){$0.template=t}};dismiss()}}.padding(.vertical,15);Divider()}}.padding(.horizontal,28)}
+        ScrollView {VStack(alignment:.leading,spacing:0){ForEach(session.templates){t in HStack(spacing:20){TemplateMiniature(template:t).frame(width:72,height:92);VStack(alignment:.leading,spacing:6){Text(t.name).font(.headline);Text(t.detail).font(.callout).foregroundStyle(.secondary);TemplateOriginLabel(template:t);Text(L10n.format("%@ · versión %@",t.category,t.version)).font(.caption).foregroundStyle(.secondary)};Spacer();Button(session.document == nil ? L10n.text("Crear") : L10n.text("Aplicar")){if session.document == nil{session.new(template:t)}else{session.mutate(L10n.text("Cambiar plantilla")){$0.template=t}};dismiss()}}.padding(.vertical,15);Divider()}}.padding(.horizontal,28)}
     }
 }
 struct TemplateMiniature:View {
     let template:DocumentTemplate
     var body:some View {
-        if let data=template.package?.previewPDF,let page=PDFDocument(data:data)?.page(at:0) {
-            Image(nsImage:page.thumbnail(of:NSSize(width:220,height:310),for:.mediaBox)).resizable().scaledToFit().help(L10n.text("PDF de referencia incluido en el paquete"))
+        if let data=template.package?.previewPDF,let document=PDFDocument(data:data),let page=document.page(at:0) {
+            Image(nsImage:withExtendedLifetime(document){page.thumbnail(of:NSSize(width:220,height:310),for:.mediaBox)}).resizable().scaledToFit().help(L10n.text("PDF de referencia incluido en el paquete"))
         } else {
             VStack(alignment:.leading,spacing:5){Rectangle().fill(Brand.accent).frame(width:28,height:4).padding(.top,12);ForEach(0..<6,id:\.self){i in Rectangle().fill(Color.gray.opacity(0.3)).frame(width:i==5 ? 22 : 43,height:2)};Spacer()}.padding(.horizontal,12).frame(maxWidth:.infinity,maxHeight:.infinity).background(Color(nsColor:.textBackgroundColor)).overlay{Rectangle().stroke(Color(nsColor:.separatorColor),lineWidth:0.5)}
         }

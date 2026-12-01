@@ -93,6 +93,7 @@ struct EditorToolbar:View {
         Menu { Button(L10n.text("Viñetas")) { session.editor?.applyStyle(.bullet) };Button(L10n.text("Numerada")) { session.editor?.applyStyle(.numbered) } } label:{ Image(systemName:"list.bullet") }.help(L10n.text("Listas"))
         Menu { InsertMenu(session:session) } label:{ Label(L10n.text("Insertar"),systemImage:"plus") }
         Button { session.sheet = .citation } label:{ Label(L10n.text("Citar"),systemImage:"quote.opening") }.help(L10n.text("Insertar cita bibliográfica"))
+        Button {session.showCitationCard.toggle()} label:{Image(systemName:"info.bubble")}.help(L10n.text("Ficha de la cita seleccionada · ⌥⌘C")).popover(isPresented:$session.showCitationCard){CitationCard(session:session)}
         Button { session.showAbstractEditor() } label:{ Label(L10n.text("Resumen"),systemImage:"text.alignleft") }.help(L10n.text("Editar el resumen del documento"))
         Button { session.openProof() } label:{ Label(L10n.text("PDF LaTeX"),systemImage:"doc.richtext") }.help(L10n.text("Ver el PDF compuesto con el motor LaTeX"))
         Button { session.inspector.toggle() } label:{ Image(systemName:"sidebar.right") }.help(L10n.text("Propiedades del documento y del elemento"))
@@ -116,7 +117,7 @@ struct EditorWorkspace:View {
                     Button { session.focusMode.toggle() } label:{ Label(L10n.text("Concentración"),systemImage:"arrow.up.left.and.arrow.down.right") }.buttonStyle(.plain).font(.caption).help(L10n.text("⇧⌘F"))
                 }.padding(.horizontal,20).padding(.vertical,11)
                 Divider()
-            } else { HStack { Spacer();Button(L10n.text("Salir de concentración")) { session.focusMode=false }.keyboardShortcut(.escape,modifiers:[]) }.padding(8) }
+            } else { HStack { Toggle(L10n.text("Seguir el cursor al escribir"),isOn:Binding(get:{session.typewriterMode},set:{session.setTypewriterMode($0)})).disabled(session.pageMode).help(L10n.text("Disponible en lienzo continuo; centra la línea solo al escribir."));Spacer();Button(L10n.text("Salir de concentración")) { session.focusMode=false }.keyboardShortcut(.escape,modifiers:[]) }.padding(8) }
             HStack(spacing:0) {
                 ZStack { Color(nsColor:.underPageBackgroundColor)
                     ComparisonWorkspace(session:session,mode:session.editorMode)
@@ -129,7 +130,7 @@ struct EditorWorkspace:View {
             Divider()
             HStack {
                 Image(systemName:session.status.contains("Guardado") ? "checkmark.circle" : "internaldrive").foregroundStyle(.secondary)
-                Text(session.status);Spacer();Text(L10n.format("%@ palabras",session.document?.wordCount ?? 0)).monospacedDigit();if !session.showProof {Menu {ForEach([0.75,1,1.25,1.5],id:\.self){z in Button("\(Int(z*100))%"){session.zoom=z}}} label:{Text("\(Int(session.zoom*100))%").foregroundStyle(.primary)}.menuStyle(.borderlessButton).fixedSize().frame(width:58).help(L10n.text("Zoom del editor"))};Divider().frame(height:12)
+                Text(session.status);Spacer();Button {session.showCounts.toggle()} label:{Text(L10n.format("%@ palabras",session.writingMetrics.words)).monospacedDigit()}.buttonStyle(.plain).popover(isPresented:$session.showCounts){WritingCounts(session:session)}.help(L10n.text("Ver palabras y caracteres del documento y la selección"));if !session.showProof {Menu {ForEach([0.75,1,1.25,1.5],id:\.self){z in Button("\(Int(z*100))%"){session.zoom=z}}} label:{Text("\(Int(session.zoom*100))%").foregroundStyle(.primary)}.menuStyle(.borderlessButton).fixedSize().frame(width:58).help(L10n.text("Zoom del editor"))};Divider().frame(height:12)
                 if session.pageMode && !session.showProof {
                     Button {session.editor?.movePage(-1)} label:{Image(systemName:"chevron.up")}.buttonStyle(.plain).help(L10n.text("Página anterior del editor"))
                     Button {session.editor?.movePage(1)} label:{Image(systemName:"chevron.down")}.buttonStyle(.plain).help(L10n.text("Página siguiente del editor"))

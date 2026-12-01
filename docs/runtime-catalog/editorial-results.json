@@ -1,0 +1,32 @@
+[
+  {
+    "detail" : "PDF generado sin conexión con 9 avisos. Revisa el registro.",
+    "key" : "50ca4ddb46a56bc1488ace5a4e4da1ad5f0116b7c11316368fe0a6b577b58d10",
+    "status" : "ready",
+    "template" : "Springer Nature"
+  },
+  {
+    "detail" : "PDF generado sin conexión con 2 avisos. Revisa el registro.",
+    "key" : "9fc96e99ec20b3ec4cddb3343a730b32a39d49983270e70d3323d73eb32d3930",
+    "status" : "ready",
+    "template" : "IEEE"
+  },
+  {
+    "detail" : "PDF generado sin conexión con un aviso. Revisa el registro.",
+    "key" : "561294f59b9b1fa37bc428727b05188a447ab86e3374a94897112cef058ae93e",
+    "status" : "ready",
+    "template" : "jimis-article"
+  },
+  {
+    "detail" : "No está disponible la clase cjs-rcs-article.cls. Añade sus archivos desde Configuración → Plantillas → Añadir recursos, o crea una variante libre. El documento y el paquete se conservan.",
+    "key" : "965e8a383a40802a314713bcd85b9bf43ce338ec78a4c67b2feec19ff7f6a8a4",
+    "status" : "failed",
+    "template" : "cjs-rcs-article"
+  },
+  {
+    "detail" : "PDF generado sin conexión con un aviso. Revisa el registro.",
+    "key" : "c780f913182cd5359613ad3755c3c23dd2f6cc5594006561c103064b46574366",
+    "status" : "ready",
+    "template" : "LaTeX Template for I J  Intelligent Systems and Applications  MECS "
+  }
+]

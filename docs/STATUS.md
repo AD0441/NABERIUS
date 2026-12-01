@@ -1,4 +1,4 @@
-# Estado de requisitos — 0.9.0 (local)
+# Estado de requisitos — 0.12.0 (local)
 
 Esta matriz usa «implementado» para la capacidad presente y «parcial / pendiente» cuando no cubre todavía el alcance completo. TESTING.md contiene la evidencia ejecutada; implementado no significa auditado en todas sus variantes. P1/P2 se conservan como hoja de ruta, salvo funciones básicas que se hayan incorporado. La revisión 0.2.0 y su evidencia están en TYPESETTING.md; las capturas/ensayos acotados no sustituyen la auditoría completa con VoiceOver.
 
@@ -7,6 +7,16 @@ Corrección local 0.7.1: acceso directo a Resumen / Abstract desde Documento y l
 La entrega local 0.8.2 añade ajuste de páginas al borrar contenido, restauración de selección y pruebas de deshacer/reapertura entre columnas. La preparación de LaTeX se ofrece desde sus errores y Configuración, prueba las fórmulas habituales de la plantilla y verifica el PDF sin conexión. La detección reconoce el Tectonic del runtime actual de Codex. El gesto físico de arrastre y la inspección visual final siguen pendientes por el bloqueo de CUA descrito en TESTING.
 
 La entrega local 0.9.0 incorpora «Revisar documento»: comprobaciones locales, posibles duplicados y datos bibliográficos por revisar, avisos de la última composición con origen y versión, navegación comprobada y edición bibliográfica desde el panel. Los avisos anteriores se marcan al editar; un fallo conserva el último PDF válido. Alcance y límites en [DOCUMENT_REVIEW.md](DOCUMENT_REVIEW.md).
+
+La revisión local 0.9.1 aplica el estudio de Overleaf a los diagnósticos: contexto multilínea, más avisos reconocidos, deduplicación por ubicación y separación de cancelación/tiempo agotado con registro parcial. Implementación propia en Swift, sin servicios ni dependencias nuevas. Ver [OVERLEAF_REVIEW.md](research/OVERLEAF_REVIEW.md).
+
+La entrega local 0.10.0 integra una vista matemática rápida nativa y un buscador de símbolos/fragmentos con favoritos y recientes. Mantiene el editor estructurado, la prueba Tectonic y el esquema 5 existente. Alcance, medidas y límites en [MATH_TOOLS.md](MATH_TOOLS.md).
+
+La entrega local 0.11.0 incorpora N3: guía de ancho, medidas del PDF actual y propuestas explícitas de distribución en líneas. Conserva el contenido matemático y permite deshacer; una estimación nativa no se presenta como una medida editorial. Ver [EQUATION_WIDTH.md](EQUATION_WIDTH.md).
+
+La entrega local 0.12.0 incorpora N4/N5: Tectonic incluido y comprobado, preparación explícita de recursos y catálogo con pruebas propias independientes del documento activo. Instalada 0.12.0 build 17; 191 pruebas funcionales regulares y ensayos editoriales/de caché documentados. El alcance y los límites de instalación/validación se registran en [RUNTIME_AND_TEMPLATES.md](RUNTIME_AND_TEMPLATES.md).
+
+La entrega 0.13.0 incorpora escritura, historial local, notas portables, anotaciones PDF comprobadas, Markdown, ZIP editorial y ficha de citas. [Guía y límites](WRITING_AND_EXCHANGE.md). No declara la versión 1.0 ni cierra la matriz completa de requisitos.
 
 | Código | Prioridad | Estado de esta entrega |
 | --- | --- | --- |

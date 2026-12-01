@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-30",
+  "origin": "Native NSHostingView, MathEvidenceTests fixtures, scale 2",
+  "logicalSizes": {
+    "equation-*.png": [
+      570,
+      590
+    ],
+    "palette-*.png": [
+      490,
+      400
+    ],
+    "proof-latex.png": [
+      534,
+      170
+    ]
+  },
+  "machine": "Apple M1, 8 GiB RAM",
+  "benchmarkScope": "50 native PNG renders, warm font, Debug build, excluding UI typing and energy",
+  "pilotColdFirstRenderMilliseconds": 93.361333,
+  "pilotProcessMaxResidentBytes": 30818304,
+  "pilotMemoryScope": "Entire isolated pilot process, not incremental memory cost of Naberius",
+  "proof": "Tectonic real compilation; quick preview is SwiftMath",
+  "limitations": [
+    "No physical mouse/keyboard or VoiceOver certification",
+    "Quick preview does not promise identity with every journal font or TeX macro"
+  ],
+  "reproduce": "NABERIUS_MATH_CAPTURE_DIR=/tmp/naberius-math-010/captures NABERIUS_BUILD_DIR=/tmp/naberius-build ./script/test.sh --filter MathEvidenceTests"
+}

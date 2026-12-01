@@ -18,11 +18,13 @@ struct EquationEditorView:View {
     let nodeID:UUID
     let finish:()->Void
     @State private var path:[Int]=[]
+    @State private var showTools=false
+    @State private var previewMode=0
     private var node:AcademicNode? {session.document?.nodes.first{$0.id==nodeID}}
     private var root:MathTerm {node?.math.root ?? MathTerm("")}
     private var selected:MathTerm {root.term(at:path) ?? root}
     var body:some View {
-        VStack(alignment:.leading,spacing:14) {
+        VStack(alignment:.leading,spacing:12) {
             HStack {
                 Text(L10n.text("Editar ecuación")).font(.headline)
                 Spacer()
@@ -31,7 +33,7 @@ struct EquationEditorView:View {
             ScrollView([.horizontal,.vertical]) {
                 MathCanvas(term:root,path:[],selection:path,select:{path=$0})
                     .font(.system(size:22,design:.serif)).padding(12).frame(minWidth:480,minHeight:100)
-            }.frame(height:155).background(Color(nsColor:.textBackgroundColor),in:.rect(cornerRadius:8))
+            }.frame(height:115).background(Color(nsColor:.textBackgroundColor),in:.rect(cornerRadius:8))
             HStack {
                 Button {if !path.isEmpty {path.removeLast()}} label:{Label(L10n.text("Subir nivel"),systemImage:"arrow.turn.up.left")}.disabled(path.isEmpty)
                 Text(selectionLabel).font(.caption).foregroundStyle(.secondary).lineLimit(2)
@@ -55,25 +57,17 @@ struct EquationEditorView:View {
                     }
                 }
                 Button(L10n.text("Añadir término")){wrap(.sequence)}
-                Menu(L10n.text("Símbolos")) {
-                    ForEach(["α","β","γ","δ","ε","η","θ","κ","λ","μ","ν","ξ","π","ρ","σ","τ","φ","ψ","ω","Γ","Δ","Σ","Ω","∞","×","÷","≤","≥","≠","∂","∇","∈","ℝ","ℕ","ℤ"],id:\.self){symbol in
-                        Button(symbol){if selected.kind == .text {replace(MathTerm(selected.text+symbol))} else {appendTerm(symbol)}}
-                    }
-                }
+                Button(L10n.text("Símbolos y fragmentos…")){showTools=true}
+                    .popover(isPresented:$showTools){MathPaletteView(state:session.mathPalette){id in
+                        if let selected=session.insertMathTool(id,equationID:nodeID,path:path) {path=selected}
+                    }}
                 Button(L10n.text("Vaciar parte")){replace(MathTerm(""))}
                 Spacer()
             }.controlSize(.small)
-            HStack {
-                Button(L10n.text("Componer con LaTeX")){session.renderEquation(nodeID)}.disabled(session.renderingEquation)
-                if session.renderingEquation {ProgressView().controlSize(.small)}
-                if let node,session.equationImages[node.math] != nil {Label(L10n.text("Prueba actualizada"),systemImage:"checkmark.circle").font(.caption).foregroundStyle(.secondary)}
-                Spacer()
-            }
-            if let node,let image=session.equationImages[node.math] {
-                Image(nsImage:image).renderingMode(.template).resizable().scaledToFit().foregroundStyle(.primary).frame(maxWidth:.infinity,maxHeight:50).accessibilityLabel(root.readable)
-            } else {Text(L10n.text("Vista de estructura. Compón para ver la tipografía matemática del motor.")).font(.caption).foregroundStyle(.secondary)}
+            if let node {EquationPreviewSection(session:session,node:node,mode:$previewMode,select:{path=$0})}
             Text(L10n.text("Tab / ⇧Tab: cambiar de parte · Esc: volver al documento")).font(.caption).foregroundStyle(.secondary)
-        }.padding(18).frame(width:570,height:590)
+        }.padding(18).frame(width:570,height:590,alignment:.top)
+        .onChange(of:root){_,_ in previewMode=0}
             .onChange(of:root){if root.term(at:path)==nil {path=[]}}
     }
     private var selectionLabel:String {

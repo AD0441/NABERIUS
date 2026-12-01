@@ -1,12 +1,14 @@
 # Plan de mejoras de Naberius
 
-Fecha: 4 de noviembre de 2026. Base: versión 0.7.0, commit `68941f9d5cd3a0fa8fbab5f363bead3a0b392406`. Este plan organiza las mejoras conversadas; los estados reales se registran en [STATUS.md](STATUS.md) y la evidencia en [TESTING.md](TESTING.md). No declara implementadas las etapas futuras.
+Plan iniciado el 4 de noviembre de 2026 sobre la versión 0.7.0, commit `68941f9d5cd3a0fa8fbab5f363bead3a0b392406`. Estado N4/N5 actualizado el 30 de noviembre de 2026 para la entrega local 0.12.0, build 17. Este plan organiza las mejoras conversadas; los estados reales se registran en [STATUS.md](STATUS.md) y la evidencia en [TESTING.md](TESTING.md). No declara implementadas las etapas futuras.
 
 ## Resultado buscado
 
 Escribir un documento académico, editar sus ecuaciones/tablas y obtener su PDF con la menor interrupción posible. La aplicación sigue siendo nativa para macOS, local y utilizable sin cuenta. LaTeX conserva la autoridad sobre la composición final; las vistas de escritura orientan y permiten editar.
 
 Se combinan las conclusiones de [Typora](research/TYPORA_REVIEW.md) y [Cortex, LaTeX Workshop, Continue y Serendipity](research/CORTEX_ECOSYSTEM_REVIEW.md), contrastadas con los [requisitos](REQUIREMENTS.md). Son referencias de comportamiento y patrones; no implican incorporar sus aplicaciones o dependencias completas.
+
+La revisión del 29 de noviembre añade el estudio de [Overleaf](research/OVERLEAF_REVIEW.md): la primera adaptación, 0.9.1, refuerza los diagnósticos y el control de composición del lote 3. La segmentación de conteos y la claridad del archivo principal quedan como referencias para los lotes 4 y 5, sin declararlos terminados.
 
 ## Orden de trabajo
 
@@ -17,7 +19,7 @@ Se combinan las conclusiones de [Typora](research/TYPORA_REVIEW.md) y [Cortex, L
 | 2 | Tablas operadas desde la celda activa | Alta | Base actual; entrega después de 1 | Implementado localmente en 0.8.0 |
 | 3 | Revisión local y diagnósticos que llevan al problema | Alta | Base actual; entrega después de 2 | Implementado localmente; recorrido de pantalla pendiente |
 | 4 | Escritura estable y conteo de selección | Media | Base actual | Pendiente |
-| 5 | Plantillas con previsualización y compatibilidad claras | Media | Diagnósticos del lote 3 | Pendiente |
+| 5 | Plantillas con previsualización y compatibilidad claras | Media | Diagnósticos del lote 3 | Implementado localmente en 0.12.0 (N5); interacción física pendiente |
 | 6 | Intercambio Markdown; evaluación separada de DOCX | Posterior | Modelo semántico estabilizado en 1–2 | Pendiente |
 | 7 | Compatibilidad editorial adicional: LuaLaTeX / Biber | Condicionada | Lotes 3 y 5; prueba técnica aislada | Pendiente de viabilidad |
 
@@ -86,7 +88,7 @@ Los diagnósticos llevan origen y versión del documento. Los de TeX se asocian 
 
 ## 5. Plantillas más claras
 
-**Base existente:** catálogo integrado/importado/personal, miniatura del PDF de referencia cuando viene incluido, importador ZIP, campos editoriales y diagnóstico progresivo.
+**Estado local 0.12.0 (N5):** catálogo integrado/importado/personal, referencia incluida identificada, miniatura esquemática y prueba PDF local diferenciadas. Entrada principal, clase, motor, bibliografía y recursos se muestran antes de aplicar. La prueba tiene clave de validez y límites de caché; se genera bajo acción expresa. [Alcance y evidencia](RUNTIME_AND_TEMPLATES.md). El recorrido físico de interacción sigue pendiente.
 
 **Entrega:** distinguir visualmente «referencia incluida», «ejemplo compuesto localmente» y miniatura genérica. Mostrar compatibilidad y recurso/motor faltante antes de aplicar. Generar una prueba local solo bajo acción explícita y reutilizarla mientras corresponda a esa versión del paquete. Simplificar el acceso a campos de la revista.
 
@@ -121,7 +123,7 @@ Los diagnósticos llevan origen y versión del documento. Los de TeX se asocian 
 ## Condiciones comunes de cada entrega
 
 - Conservar SwiftUI/AppKit, macOS 14+, Apple Silicon y los UUID/documentos existentes. Las operaciones costosas quedan fuera del actor principal y son cancelables cuando corresponde.
-- Probar escritura, guardado, reapertura y composición de los casos afectados sin conexión. Tectonic no incluye hoy todo su entorno: motor y recursos deben estar preparados previamente. Una dependencia ausente se informa; no se descarga de forma automática.
+- Probar escritura, guardado, reapertura y composición de los casos afectados sin conexión. El paquete 0.12.0 incluye el ejecutable Tectonic; sus paquetes y fuentes TeX requieren preparación explícita previa. Una dependencia ausente se informa; no se descarga de forma automática.
 - No compilar por cada tecla. Reutilizar resultados con claves que contemplen los datos de los que dependen y limitar cachés/procesos/temporales.
 - Establecer una medición previa y posterior en el mismo M1/8 GB cuando esté disponible: documento corto, documento extenso y documento con objetos. Registrar memoria y respuesta de edición por separado de la duración de composición/guardado. Las cifras son de ese escenario, no garantías generales.
 - Verificar las tres vistas existentes: Escritura, Editor + PDF y PDF; conservar selección y navegación SyncTeX. No prometer equivalencia píxel por píxel del lienzo editable con la página compuesta.
@@ -137,3 +139,30 @@ La accesibilidad integral sigue aplazada por decisión del usuario; se conservan
 ## Siguiente entrega concreta
 
 La corrección del resumen quedó cerrada localmente en 0.7.1, con 115 pruebas y verificación del PDF MECS tras guardar/reabrir. La entrega local 0.8.0 incorpora los lotes 1 y 2. El lote 3 incorpora el panel local descrito en [DOCUMENT_REVIEW.md](DOCUMENT_REVIEW.md). Las reglas, navegación y composición real tienen pruebas; el recorrido físico completo de la nueva interfaz sigue pendiente por el entorno de control de pantalla.
+
+## Ampliación N1/N2 — 30 de noviembre de 2026
+
+0.10.0 entrega la vista rápida nativa y las herramientas matemáticas del estudio de repositorios. La prueba real de Tectonic se conserva. [Guía y alcance](MATH_TOOLS.md). La asistencia a fórmulas anchas (N3) llegó en 0.11.0 local, con el alcance descrito a continuación. N4 y N5 se entregan localmente en 0.12.0 con el alcance registrado más abajo; el lote 4 conserva su estado pendiente. N1/N2/N3 no implican por sí mismos el cierre de esos trabajos.
+
+### Estudio complementario: N3, fórmulas anchas (0.11.0 local)
+
+Guía de columna, estimación nativa y medidas de la composición actual; propuestas de dos/tres líneas bajo confirmación explícita y deshacer. No corta estructuras ni corrige contenido académico. [Alcance y evidencia](EQUATION_WIDTH.md). N4 y N5 tienen implementación y evidencia local en 0.12.0; conservan los límites de distribución e interacción física descritos a continuación.
+
+
+## Ampliación N4/N5 — 0.12.0 local, build 17
+
+**N4, motor y recursos:** el bundle incorpora Tectonic oficial 0.17.0 arm64 con pin de versión y SHA-256, comprobación de arquitectura/versión/integridad y manifiesto actualizado después de firmar el motor anidado. Las descargas de recursos siguen siendo expresas. Un clon del bundle, ejecutado con un auxiliar de desarrollo sin ruta de Codex y con `PATH=/usr/bin:/bin`, produjo PDF con red denegada; el manifiesto alterado se rechazó antes de componer. La prueba de primera caché vacía pasó de recursos ausentes a preparación expresa y PDF posterior sin red. Falta verificar instalación física en otro Mac; la firma local ad hoc no sustituye Developer ID ni notarización.
+
+**N5, catálogo y pruebas:** distingue referencia PDF del ZIP, miniatura esquemática y prueba local; muestra entrada, clase, motor, bibliografía y recursos. La prueba sintética conserva documento, selección, plantilla activa y deshacer. La clave contempla paquete completo, motor, revisión de prueba y estado de caché TeX, con integridad del PDF y retención limitada. Cambiar de plantilla o cancelar impide publicar un resultado anterior incluso después de la última suspensión; hay casos deterministas para carga y generación.
+
+Se revalidaron Springer, IEEE, JIMIS y MECS con PDF real; CJS conserva diagnóstico de clase ausente. LuaLaTeX/Biber siguen fuera del soporte. La batería completa cerrada tras corregir la publicación ejecutó 190 pruebas funcionales (123 Core + 67 App); los informes 125/71 incluyen 2/4 omisiones optativas. Esa cifra precede al ajuste final del probe de revisión 2 y la indicación del número de avisos. La revisión 2 usa Alfa/Beta en texto y griego en matemática, e invalida la caché anterior. Los resultados posteriores y el cierre de ese ajuste tienen su estado en [TESTING.md](TESTING.md), sin anticipar su cierre.
+
+La revisión independiente emitió `ship` limitado al P2 resuelto, las pruebas, capturas y código revisados. Las siete capturas son renders de vistas nativas `NSHostingView` con datos de prueba posteriores a la corrección; no son interacción física. [Índice de evidencia y procedencia](runtime-catalog/README.md). La extensión usa el sistema nativo existente, sin tokens nuevos; DESIGN/BRAND/design.json mantienen sus registros históricos.
+
+**Pendiente después de esta entrega:** recorrido físico del catálogo/configuración y teclado, instalación en otro Mac y verificaciones de distribución; además del lote 4, intercambio de documentos y viabilidad de motores adicionales ya descritos. La accesibilidad integral mantiene el aplazamiento acordado. N4/N5 locales no declaran completa la versión 1.0 ni reducen a cero los pendientes del producto.
+
+## Cierre acotado de pendientes — 0.13.0, 1 de diciembre de 2026
+
+Lote 4: conteos del cuerpo/selección/resumen y seguimiento opcional en Concentración continua. Lote 6A: Markdown con recursos relativos e informe de diferencias. N6: historial explícito con nombre, retención y apertura como copia; comparación de cantidades. N7: notas portables y copia PDF con comentarios según SyncTeX vigente. N8: ZIP editorial con inventario, licencias, hashes y comprobación. N9: ficha de citas con edición local y múltiples registros. [Uso y límites](WRITING_AND_EXCHANGE.md).
+
+DOCX y LuaLaTeX/Biber quedan fuera de esta entrega por su complejidad de conversión/distribución y aislamiento; no se añaden dependencias para simular compatibilidad. Accesibilidad integral sigue aplazada. El recorrido físico completo y la instalación en otro Mac continúan pendientes de validación; las capturas nativas de prueba no los sustituyen.

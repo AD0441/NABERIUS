@@ -4,7 +4,7 @@ import Compression
 
 /// Single-file container: magic, big-endian uncompressed size, SHA-256, LZFSE JSON.
 public enum NabArchive {
-    public static let latestSchemaVersion=5
+    public static let latestSchemaVersion=6
     public static let maxSize = 128 * 1024 * 1024
     private static let magic = Data("NABERIUS\u{0}1\n".utf8)
     public static func encode(_ document: NabDocument) throws -> Data {
@@ -51,6 +51,8 @@ public enum NabArchive {
         let layout = d.template.effectiveLayout
         guard [1,2].contains(layout.columnCount),layout.columnSeparationMM.isFinite,(3...20).contains(layout.columnSeparationMM),[layout.marginTopMM,layout.marginBottomMM,layout.marginLeftMM,layout.marginRightMM].compactMap({$0}).allSatisfy({$0.isFinite && (10...60).contains($0)}) else {throw NabError.invalid(L10n.text("Las columnas o los márgenes del documento están fuera de rango."))}
         guard layout.paragraphIndentMM.isFinite, (0...20).contains(layout.paragraphIndentMM), layout.paragraphSpacingPT.isFinite, (0...30).contains(layout.paragraphSpacingPT), [layout.header, layout.footer, layout.recipient, layout.opening, layout.closing].allSatisfy({ $0.count <= 4000 }) else { throw NabError.invalid(L10n.text("El diseño documental contiene valores fuera de rango.")) }
+        let notes=d.reviewNotes ?? []
+        guard notes.count<=2000,Set(notes.map(\.id)).count==notes.count,notes.allSatisfy({!$0.text.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty && $0.text.count<=8000}),notes.isEmpty || d.schemaVersion>=6 else {throw NabError.invalid(L10n.text("Las notas de revisión contienen valores inválidos."))}
         for n in d.nodes {
             if let structure=n.math.structure {guard d.schemaVersion>=5 else{throw NabError.invalid(L10n.text("La ecuación requiere el formato de documento actualizado."))};try structure.validate()}
             guard n.width.isFinite, (32...1600).contains(n.width), n.rows.count <= 200, n.rows.allSatisfy({ $0.count <= 30 }) else { throw NabError.invalid(L10n.text("Un objeto contiene dimensiones fuera de rango.")) }

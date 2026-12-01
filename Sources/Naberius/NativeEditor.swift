@@ -203,6 +203,18 @@ final class NativeTextView: NSTextView, NSLayoutManagerDelegate {
         session?.editor=self
         return true
     }
+    func centerTypingCaret() {
+        guard let session,session.typewriterMode,session.focusMode,!session.pageMode,!hasMarkedText(),selectedRange().length==0,session.inlineTableID==nil,editingEquationID==nil,let scroll=enclosingScrollView,let manager=layoutManager,let container=textContainer else{return}
+        manager.ensureLayout(for:container)
+        let rect=firstRect(forCharacterRange:selectedRange(),actualRange:nil)
+        guard let window,rect.height>0 else{return}
+        let local=convert(window.convertFromScreen(rect),from:nil)
+        let visible=scroll.contentView.bounds
+        let desired=max(0,local.midY-visible.height*0.45)
+        let needed=desired+visible.height
+        if frame.height<needed {setFrameSize(NSSize(width:frame.width,height:needed))}
+        scroll.contentView.scroll(to:NSPoint(x:visible.minX,y:desired));scroll.reflectScrolledClipView(scroll.contentView)
+    }
     func revealRange(_ range:NSRange,focus:Bool=true) {
         let target=(enclosingScrollView as? EditorScrollView)?.columnPages?.editor(for:range.location) ?? self
         target.setSelectedRange(range)
@@ -215,6 +227,7 @@ final class NativeTextView: NSTextView, NSLayoutManagerDelegate {
     var editingEquationID:UUID?
     var equationDocumentID:UUID?
     var equationReturnSelection=NSRange(location:0,length:0)
+    var typewriterActive=false
     var pageMode = true
     override func mouseDown(with event:NSEvent) {
         if let previous=session?.editor,previous !== self {
@@ -227,8 +240,8 @@ final class NativeTextView: NSTextView, NSLayoutManagerDelegate {
             let glyph=layoutManager.glyphIndex(for:NSPoint(x:point.x-origin.x,y:point.y-origin.y),in:container)
             if glyph<layoutManager.numberOfGlyphs {
                 let index=layoutManager.characterIndexForGlyph(at:glyph)
-                if index<storage.length,let raw=storage.attribute(.nabNode,at:index,effectiveRange:nil) as? String,let id=UUID(uuidString:raw),let kind=session?.document?.nodes.first(where:{$0.id==id})?.kind,[NodeKind.table,.equation].contains(kind) {
-                    setSelectedRange(NSRange(location:index,length:1));if kind == .table {editTable(id)} else {editEquation(id)};return
+                if index<storage.length,let raw=storage.attribute(.nabNode,at:index,effectiveRange:nil) as? String,let id=UUID(uuidString:raw),let kind=session?.document?.nodes.first(where:{$0.id==id})?.kind,[NodeKind.table,.equation,.citation].contains(kind) {
+                    setSelectedRange(NSRange(location:index,length:1));if kind == .table {editTable(id)} else if kind == .equation {editEquation(id)} else {session?.selectedNode=id;session?.showCitationCard=true};return
                 }
             }
         }
@@ -474,6 +487,9 @@ struct NativeEditor: NSViewRepresentable {
         let layout=d.template.effectiveLayout
         let usesColumns=session.pageMode && layout.columnCount==2
         scroll.setColumnTemplate(usesColumns ? d.template : nil)
+        let following=session.focusMode && session.typewriterMode && !session.pageMode
+        if text.typewriterActive && !following {text.sizeToFit()}
+        text.typewriterActive=following
         text.pageMode=session.pageMode && !usesColumns
         text.pageHeight=(d.template.paper=="letterpaper" ? 792 : (d.template.paper=="legalpaper" ? 1008 : 841.89))*1.25
         text.isContinuousSpellCheckingEnabled=d.metadata.spelling
@@ -560,11 +576,13 @@ struct NativeEditor: NSViewRepresentable {
                 }
             }
             simpleEditBlock=nil
+            session.selectionText=range.length>0 ? (t.string as NSString).substring(with:range) : ""
             session.textChanged(blocks,cursor:Cursor(location:range.location,length:range.length)); lastRevision=session.revision
             if let storage=t.textStorage,storage.length>0 {
                 let paragraph=(t.string as NSString).paragraphRange(for:NSRange(location:min(range.location,storage.length-1),length:0))
                 RichText.decorateLogos(storage,range:paragraph)
             }
+            t.centerTypingCaret()
             var typing=t.typingAttributes
             if let font=typing[.nabLogoFont] as? NSFont {
                 typing[.font]=font;typing[.baselineOffset]=typing[.nabLogoBaseline] ?? 0
@@ -575,6 +593,7 @@ struct NativeEditor: NSViewRepresentable {
         func textViewDidChangeSelection(_ notification:Notification) {
             guard !updating,let t=notification.object as? NativeTextView else { return }
             let range=t.selectedRange(),length=t.string.utf16.count
+            session.selectionText=range.length>0 && NSMaxRange(range)<=length ? (t.string as NSString).substring(with:range) : ""
             if range.length==0,range.location==length,let document=session.document,let last=document.blocks.last,last.text.isEmpty,(length==0 || t.string.hasSuffix("\n")) {
                 session.selectedStyle=last.style;session.selectedBlock=last.id;session.selectedNode=nil
                 if t.typingAttributes[.nabBlock] as? String != last.id.uuidString {

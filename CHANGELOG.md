@@ -1,5 +1,42 @@
 # Cambios
 
+## 0.13.0 — 2026-12-01
+
+- Historial local con versiones nombradas, comparación de cantidades, retención y apertura como copia.
+- Notas sobre UUID de párrafo/objeto, estados y deshacer; schema 6 y recuperación compatibles. Copia PDF con anotaciones estándar solo con SyncTeX vigente.
+- Exportación Markdown con imágenes relativas, bibliografía e informe de pérdidas; ZIP editorial con inventario, licencias, hashes y verificación de integridad.
+- Conteos de texto/selección/resumen, cálculo diferido y seguimiento opcional de escritura en Concentración continua.
+- Ficha de citas múltiples, localizador y edición de registros locales.
+- Publicación del motor incluido y mejoras 0.8–0.12 que no tenían paquete público actualizado.
+
+## 0.12.0 local — 2026-11-30
+
+- Tectonic oficial 0.17.0 arm64 incluido, con descarga de desarrollo fijada por SHA-256, firma anidada y comprobación local de arquitectura, versión e integridad. No depende de Codex.
+- Primer uso con preparación explícita de paquetes/fuentes y comprobación posterior sin red; caché con rutas físicas y alias de macOS.
+- Catálogo con origen de miniatura, referencia del ZIP y prueba local separada. Probar una plantilla conserva el documento activo.
+- Caché de pruebas ligada al paquete, motor, recursos y revisión del documento sintético, con PDF íntegro verificado. Estados y registro para recursos/clases ausentes.
+
+## 0.11.0 local — 2026-11-30
+
+- Guía de ancho de columna y aviso de reducción en el editor contextual de ecuaciones. El PDF actualizado aporta medidas reales; la vista rápida se identifica como orientativa.
+- Propuestas de dos o tres líneas, continuadas o alineadas, con vista previa, aplicación explícita y un solo deshacer. Se conservan términos, UUID, numeración y referencias.
+- Cambio explícito y reversible de una ecuación en línea a bloque. Propuestas anteriores se bloquean al editar o cambiar de documento.
+- Sin cambios del esquema de archivo ni nuevas dependencias; pruebas reales en una/dos columnas y plantilla ZIP.
+
+## 0.10.0 local — 2026-11-30
+
+- Vista matemática rápida SwiftMath en el editor contextual, con cálculo fuera del actor principal, caché acotada y acceso a la prueba Tectonic.
+- Buscador de 68 símbolos y seis fragmentos, categorías, favoritos y 12 recientes persistentes. Inserción en parte activa con UUID, cursor y deshacer conservados.
+- Símbolos nuevos con representación matemática explícita en LaTeX. No se añade un esquema de archivo.
+- Recursos y licencias de SwiftMath incluidos en el paquete; ensayo de carga de fuentes desde bundle sin red.
+
+## 0.9.1 local — 2026-11-29
+
+- Diagnósticos LaTeX con contexto multilínea, avisos de paquetes/fuentes/espaciado y prioridad correcta de errores fatales.
+- Deduplicación por mensaje y ubicación, incluidas rutas entre comillas y archivos editoriales distintos. La navegación conserva su mapa explícito de bloques.
+- Tiempo de composición agotado diferenciado de cancelación, con registro parcial conservado; un fallo siempre aparece como error aunque su registro solo contenga avisos.
+- Estudio de Overleaf documentado con commit y fuentes; implementación nativa sin nuevas dependencias ni servicios.
+
 ## 0.9.0 — 2026-11-23
 
 - Panel «Revisar documento» junto al editor, con referencias cruzadas/citas rotas, imágenes ausentes y comprobaciones bibliográficas locales.

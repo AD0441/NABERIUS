@@ -1,0 +1,9 @@
+{
+  "cacheEncodedBytes" : 110547,
+  "cacheEntries" : 32,
+  "maxMilliseconds" : 17.923916999999999,
+  "p50Milliseconds" : 1.859917,
+  "p95Milliseconds" : 3.0877080000000001,
+  "samples" : 50,
+  "scope" : "Debug native rendering, encoded PNG, warm font; not UI typing or energy"
+}

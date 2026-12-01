@@ -43,17 +43,18 @@ struct CompositionSettings: View {
     var body: some View {
         Form {
             Text(L10n.text("Motor LaTeX")).font(.headline)
-            TextField(L10n.text("Ruta a Tectonic"), text: $enginePath)
-            Button(L10n.text("Seleccionar motor…")) {
-                let panel = NSOpenPanel()
-                panel.canChooseDirectories = false
-                if panel.runModal() == .OK, let url = panel.url { enginePath = url.path }
+            EngineStatusView(enginePath:enginePath)
+            if !enginePath.isEmpty,TectonicRuntime.bundledURL != nil {
+                Button(L10n.text("Usar motor incluido")){enginePath=""}
             }
-            if let engine = Composer.detectedEngine(custom: enginePath) {
-                Label(L10n.text("Disponible: ") + engine.path, systemImage: "checkmark.circle")
-                    .font(.caption).textSelection(.enabled)
-            } else {
-                Label(L10n.text("Motor no encontrado"), systemImage: "exclamationmark.triangle")
+            DisclosureGroup(L10n.text("Otro motor local (avanzado)")) {
+                TextField(L10n.text("Ruta a Tectonic"), text: $enginePath)
+                Button(L10n.text("Seleccionar motor…")) {
+                    let panel=NSOpenPanel();panel.canChooseDirectories=false
+                    if panel.runModal() == .OK,let url=panel.url {enginePath=url.path}
+                }
+                Text(L10n.text("Naberius comprueba el formato, la arquitectura y la versión antes de componer. Deja la ruta vacía para usar el motor incluido."))
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
             }
             Section(L10n.text("Recursos del documento")) {
                 Text(L10n.text("Prepara las fuentes y los paquetes del documento abierto para componer después sin conexión."))

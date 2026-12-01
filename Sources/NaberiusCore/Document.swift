@@ -199,15 +199,17 @@ public struct NabDocument: Codable, Equatable, Identifiable, Sendable {
     public var nodes: [AcademicNode] = []
     public var assets: [Asset] = []
     public var references: [Reference] = []
+    public var reviewNotes:[ReviewNote]?
     public var cursor = Cursor()
     public var modified = Date()
     public init(template: DocumentTemplate = DocumentTemplate.builtins[0]) { self.template = template;schemaVersion=minimumSchemaVersion }
     public var minimumSchemaVersion:Int {
+        if !(reviewNotes ?? []).isEmpty {return 6}
         if nodes.contains(where:{$0.math.structure != nil}) {return 5}
         if nodes.contains(where:{$0.kind == .figureList || $0.kind == .tableList}) {return 4}
         return template.effectiveLayout.needsSchemaThree ? 3 : (template.package==nil ? 1 : 2)
     }
-    public var wordCount: Int { blocks.map(\.text).joined(separator:" ").split { $0.isWhitespace || $0 == "\u{fffc}" }.count }
+    public var wordCount: Int { WritingMetrics(blocks.map(\.text).joined(separator:"\n")).words }
     public var orderedNodes: [AcademicNode] { blocks.flatMap(\.runs).compactMap { r in r.nodeID.flatMap { id in nodes.first { $0.id == id } } } }
     public func number(of id: UUID) -> Int? {
         guard let node = nodes.first(where: { $0.id == id }) else { return nil }

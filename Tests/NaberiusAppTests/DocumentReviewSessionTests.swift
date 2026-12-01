@@ -87,6 +87,7 @@ struct DocumentReviewSessionTests {
         #expect(subject.previewURL==pdf && subject.document==before)
         #expect(subject.compositionReview?.version != successVersion)
         #expect(subject.compositionReview?.findings.first?.id=="overflow")
+        #expect(subject.compositionReview?.findings.contains(where:{$0.severity == .error})==true)
         #expect(!subject.compositionReviewIsStale && subject.proofNeedsUpdate)
         subject.restore(try #require(before),title:"Undo")
         #expect(subject.compositionReviewIsStale)

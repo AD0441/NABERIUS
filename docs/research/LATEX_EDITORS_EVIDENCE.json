@@ -1,0 +1,281 @@
+{
+  "reviewDate": "2026-11-29",
+  "timezone": "America/Santiago",
+  "skill": "craft-anything v2; available-source route",
+  "method": "Static inspection of public source through GitHub connector; no original applications built or run",
+  "providerEvidenceIDs": [],
+  "baseline": "Naberius 0.9.1 local; includes pending Overleaf changes after Git HEAD 7af22d044e1b3a177b3e5680e2b0fe09f39f09a1",
+  "applicationChanged": false,
+  "repositories": [
+    {
+      "repo": "mgriebling/SwiftMath",
+      "url": "https://github.com/mgriebling/SwiftMath",
+      "commit": "dc079d84dfdc2f782a124c1506d025ed15967f4e",
+      "dateUTC": "2026-11-25T09:58:55Z",
+      "gitTree": "7f3bac676a2796c178cd2bfc930ef1e42e42f7ca",
+      "defaultBranch": "main",
+      "treeCoverage": "Recursive inventory returned without truncation",
+      "license": "MIT at repository root; font notices require separate review"
+    },
+    {
+      "repo": "texpile/texpile",
+      "url": "https://github.com/texpile/texpile",
+      "commit": "ec6b3148ecb5ead928c6ea36a3410fa8a22eda86",
+      "dateUTC": "2026-11-30T00:25:46Z",
+      "gitTree": "2af1e83c0fea2fe453ed7ecea044940519e63cb9",
+      "defaultBranch": "master",
+      "treeCoverage": "Root and selected directories; complete recursive app tree failed with transport closed",
+      "license": "AGPL-3.0"
+    },
+    {
+      "repo": "lattice-writer/lattice",
+      "url": "https://github.com/lattice-writer/lattice",
+      "commit": "36d97e24a412e72fa7df73b2ec45229f137cfb12",
+      "dateUTC": "2026-11-29T14:22:29Z",
+      "gitTree": "1de2a2e64d068bc3247764456a4516ecd423db6c",
+      "defaultBranch": "main",
+      "treeCoverage": "Recursive inventory returned without truncation",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "jonasgunklach/Typetex",
+      "url": "https://github.com/jonasgunklach/Typetex",
+      "commit": "18342eb0b7011b0727c54b0c8730ba4851b2e593",
+      "dateUTC": "2026-06-04T10:34:38Z",
+      "gitTree": "cb1aadfa751b39821763eab4cf65ba7b4f551f7e",
+      "defaultBranch": "main",
+      "treeCoverage": "Recursive inventory returned without truncation",
+      "license": "No LICENSE/COPYING/NOTICE found in the 133-entry tree at this revision; permission for copying app code unverified"
+    },
+    {
+      "repo": "InMDev/Modern-LaTeX-Editor",
+      "url": "https://github.com/InMDev/Modern-LaTeX-Editor",
+      "commit": "ae599030bf6bbc9fe9ade83921452ee61e9f7750",
+      "dateUTC": "2026-06-27T03:03:23Z",
+      "gitTree": "c8e8179f2b59817f25950cb5efbc85737ccd9493",
+      "defaultBranch": "main",
+      "treeCoverage": "Recursive inventory returned without truncation",
+      "license": "AGPL-3.0"
+    }
+  ],
+  "sources": [
+    {
+      "repo": "mgriebling/SwiftMath",
+      "path": "Package.swift",
+      "blobSHA": "bae830174e8b03970233bff54598fa47186daecd",
+      "url": "https://github.com/mgriebling/SwiftMath/blob/dc079d84dfdc2f782a124c1506d025ed15967f4e/Package.swift",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "mgriebling/SwiftMath",
+      "path": "LICENSE",
+      "blobSHA": "dddb1a7a2828a05448ec1deebdf88889d97dc81f",
+      "url": "https://github.com/mgriebling/SwiftMath/blob/dc079d84dfdc2f782a124c1506d025ed15967f4e/LICENSE",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "mgriebling/SwiftMath",
+      "path": "MISSING_FEATURES.md",
+      "blobSHA": "7208dd51107af3274663dfb5a42457dfdd373103",
+      "url": "https://github.com/mgriebling/SwiftMath/blob/dc079d84dfdc2f782a124c1506d025ed15967f4e/MISSING_FEATURES.md",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "mgriebling/SwiftMath",
+      "path": "Sources/SwiftMath/MathRender/MTMathUILabel.swift",
+      "blobSHA": "b19aabba3382330872deaa4d7697c9f730e915e3",
+      "url": "https://github.com/mgriebling/SwiftMath/blob/dc079d84dfdc2f782a124c1506d025ed15967f4e/Sources/SwiftMath/MathRender/MTMathUILabel.swift",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "mgriebling/SwiftMath",
+      "path": "Sources/SwiftMath/MathBundle/MathImage.swift",
+      "blobSHA": "89a06cb5ebd92cf4e68c64f9f124068a31905327",
+      "url": "https://github.com/mgriebling/SwiftMath/blob/dc079d84dfdc2f782a124c1506d025ed15967f4e/Sources/SwiftMath/MathBundle/MathImage.swift",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "texpile/texpile",
+      "path": "LICENSE",
+      "blobSHA": "162676cbef614cc119c0469097f6868178019f95",
+      "url": "https://github.com/texpile/texpile/blob/ec6b3148ecb5ead928c6ea36a3410fa8a22eda86/LICENSE",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "texpile/texpile",
+      "path": "electron/src/localHistory.ts",
+      "blobSHA": "e882dee617d3c1df4f9f7e6528847a3514fc5eb3",
+      "url": "https://github.com/texpile/texpile/blob/ec6b3148ecb5ead928c6ea36a3410fa8a22eda86/electron/src/localHistory.ts",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "texpile/texpile",
+      "path": "electron/src/packages/probeCache.ts",
+      "blobSHA": "8c98d30515c634676b2dff113b0de758eb4f16b3",
+      "url": "https://github.com/texpile/texpile/blob/ec6b3148ecb5ead928c6ea36a3410fa8a22eda86/electron/src/packages/probeCache.ts",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "texpile/texpile",
+      "path": "electron/src/draft/compileJob.ts",
+      "blobSHA": "232964843cf9aa5224051fed7928361a7a04b73c",
+      "url": "https://github.com/texpile/texpile/blob/ec6b3148ecb5ead928c6ea36a3410fa8a22eda86/electron/src/draft/compileJob.ts",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "texpile/texpile",
+      "path": "docs/snippets.md",
+      "blobSHA": "a80bd1c8cb7600377827c50f3e742ca0d314a2ad",
+      "url": "https://github.com/texpile/texpile/blob/ec6b3148ecb5ead928c6ea36a3410fa8a22eda86/docs/snippets.md",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "texpile/texpile",
+      "path": "docs/command-palette.md",
+      "blobSHA": "f9ae5ac68ce4f17bd303b9d483534481714c4e92",
+      "url": "https://github.com/texpile/texpile/blob/ec6b3148ecb5ead928c6ea36a3410fa8a22eda86/docs/command-palette.md",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "lattice-writer/lattice",
+      "path": "LICENSE",
+      "blobSHA": "209e17abd05f2e8a40b50b219ef3779b0029d6f0",
+      "url": "https://github.com/lattice-writer/lattice/blob/36d97e24a412e72fa7df73b2ec45229f137cfb12/LICENSE",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "lattice-writer/lattice",
+      "path": "docs/project-history-architecture.md",
+      "blobSHA": "3b15d43072d8fdb0c4aee0d13e87117f1dad8ff4",
+      "url": "https://github.com/lattice-writer/lattice/blob/36d97e24a412e72fa7df73b2ec45229f137cfb12/docs/project-history-architecture.md",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "lattice-writer/lattice",
+      "path": "src-tauri/lattice-core/src/project/history.rs",
+      "blobSHA": "4bd2c0a7f32a71a7421071ced08330a72691b511",
+      "url": "https://github.com/lattice-writer/lattice/blob/36d97e24a412e72fa7df73b2ec45229f137cfb12/src-tauri/lattice-core/src/project/history.rs",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "lattice-writer/lattice",
+      "path": "src-tauri/lattice-core/src/review_pdf.rs",
+      "blobSHA": "73770aaf8bd66d0bc658499924e00409cc177ac2",
+      "url": "https://github.com/lattice-writer/lattice/blob/36d97e24a412e72fa7df73b2ec45229f137cfb12/src-tauri/lattice-core/src/review_pdf.rs",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "lattice-writer/lattice",
+      "path": "src-tauri/lattice-core/src/project/annotations.rs",
+      "blobSHA": "1a1a55e25a697afeff573decc3d573af33f7c619",
+      "url": "https://github.com/lattice-writer/lattice/blob/36d97e24a412e72fa7df73b2ec45229f137cfb12/src-tauri/lattice-core/src/project/annotations.rs",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "lattice-writer/lattice",
+      "path": "src-tauri/lattice-core/src/latex/arxiv.rs",
+      "blobSHA": "acc45d7bb3e9e465afb2a05c0a98fe0a4f630f54",
+      "url": "https://github.com/lattice-writer/lattice/blob/36d97e24a412e72fa7df73b2ec45229f137cfb12/src-tauri/lattice-core/src/latex/arxiv.rs",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "lattice-writer/lattice",
+      "path": "src-tauri/lattice-core/src/tex_setup.rs",
+      "blobSHA": "86b862dc2478120d06201bc1a7a3767cc7d7532a",
+      "url": "https://github.com/lattice-writer/lattice/blob/36d97e24a412e72fa7df73b2ec45229f137cfb12/src-tauri/lattice-core/src/tex_setup.rs",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "lattice-writer/lattice",
+      "path": "src-tauri/lattice-core/src/tex_setup/installer.rs",
+      "blobSHA": "9e5f1a041b936f01221f11ec9f4e98c049e186e1",
+      "url": "https://github.com/lattice-writer/lattice/blob/36d97e24a412e72fa7df73b2ec45229f137cfb12/src-tauri/lattice-core/src/tex_setup/installer.rs",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "lattice-writer/lattice",
+      "path": "src/pdf/pdf-citation-hover.tsx",
+      "blobSHA": "8512c5f5d739e2d9fd0b2b526081370f9e63ed60",
+      "url": "https://github.com/lattice-writer/lattice/blob/36d97e24a412e72fa7df73b2ec45229f137cfb12/src/pdf/pdf-citation-hover.tsx",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "jonasgunklach/Typetex",
+      "path": "Package.swift",
+      "blobSHA": "7d4f7d21430c10ec6be8ed8622ba6efcd1d28f87",
+      "url": "https://github.com/jonasgunklach/Typetex/blob/18342eb0b7011b0727c54b0c8730ba4851b2e593/Package.swift",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "jonasgunklach/Typetex",
+      "path": "Typetex/Views/Snippets/SnippetsView.swift",
+      "blobSHA": "3831a41ccb237a6c0e8bd23b8b5d46b61a43ea47",
+      "url": "https://github.com/jonasgunklach/Typetex/blob/18342eb0b7011b0727c54b0c8730ba4851b2e593/Typetex/Views/Snippets/SnippetsView.swift",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "jonasgunklach/Typetex",
+      "path": "Typetex/Views/PDF/CHITestBenchView.swift",
+      "blobSHA": "23adef72c82fa5f83217233df3da9b740fa20fea",
+      "url": "https://github.com/jonasgunklach/Typetex/blob/18342eb0b7011b0727c54b0c8730ba4851b2e593/Typetex/Views/PDF/CHITestBenchView.swift",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "jonasgunklach/Typetex",
+      "path": "Typetex/Utilities/TeX/PDFExporter.swift",
+      "blobSHA": "4a844710cf2ac0acf72b3c1d6734af34cabaf8ba",
+      "url": "https://github.com/jonasgunklach/Typetex/blob/18342eb0b7011b0727c54b0c8730ba4851b2e593/Typetex/Utilities/TeX/PDFExporter.swift",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "InMDev/Modern-LaTeX-Editor",
+      "path": "LICENSE",
+      "blobSHA": "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
+      "url": "https://github.com/InMDev/Modern-LaTeX-Editor/blob/ae599030bf6bbc9fe9ade83921452ee61e9f7750/LICENSE",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "InMDev/Modern-LaTeX-Editor",
+      "path": "src/features/Math/MathToolbar.jsx",
+      "blobSHA": "fb29b927e584f343a9f32306da7c89ef5983fa7f",
+      "url": "https://github.com/InMDev/Modern-LaTeX-Editor/blob/ae599030bf6bbc9fe9ade83921452ee61e9f7750/src/features/Math/MathToolbar.jsx",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "InMDev/Modern-LaTeX-Editor",
+      "path": "src/constants/math.js",
+      "blobSHA": "eb33c71d287edd324619d59499355375f233d6bc",
+      "url": "https://github.com/InMDev/Modern-LaTeX-Editor/blob/ae599030bf6bbc9fe9ade83921452ee61e9f7750/src/constants/math.js",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "InMDev/Modern-LaTeX-Editor",
+      "path": "src/lib/latex.js",
+      "blobSHA": "3f65984e18c4d442b00137e746d026a46b166f56",
+      "url": "https://github.com/InMDev/Modern-LaTeX-Editor/blob/ae599030bf6bbc9fe9ade83921452ee61e9f7750/src/lib/latex.js",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "InMDev/Modern-LaTeX-Editor",
+      "path": "scripts/local-compiler.js",
+      "blobSHA": "3fb9559085ffab6100d5f4719f37d8c1dfc8a56a",
+      "url": "https://github.com/InMDev/Modern-LaTeX-Editor/blob/ae599030bf6bbc9fe9ade83921452ee61e9f7750/scripts/local-compiler.js",
+      "coverage": "Static source; implementations not executed"
+    },
+    {
+      "repo": "InMDev/Modern-LaTeX-Editor",
+      "path": "src/App.jsx",
+      "blobSHA": "4e2a9af1391d9edbbee3af08116550336a2c860a",
+      "url": "https://github.com/InMDev/Modern-LaTeX-Editor/blob/ae599030bf6bbc9fe9ade83921452ee61e9f7750/src/App.jsx",
+      "coverage": "Static source; implementations not executed"
+    }
+  ],
+  "limitations": [
+    "README latency claims are not Naberius measurements",
+    "SwiftMath is a formula renderer, not a full editorial TeX engine",
+    "SwiftMath preferredMaxLayoutWidth is a hint, not a guaranteed hard column bound",
+    "Typetex root licensing and the Tectonic static library absent from its inspected tree require clarification before reuse",
+    "Modern-LaTeX-Editor has local/remote/experimental-WASM/browser-print paths; these do not establish equivalent TeX output",
+    "No new dependency or service installed; proposed features are not implemented in this review"
+  ]
+}

@@ -46,7 +46,8 @@ struct AppCommands:Commands {
             }.disabled(session.showProof || session.document == nil)
         }
         CommandMenu(L10n.text("Insertar")) { InsertMenu(session:session).disabled(session.showProof || session.document == nil) }
-        CommandMenu(L10n.text("Documento")) { Button(L10n.text("Revisar documento…")){session.showDocumentReview()}.disabled(session.document==nil); Button(L10n.text("Propiedades")) { session.showDocumentProperties() }; Button(L10n.text("Resumen / Abstract…")) { session.showAbstractEditor() }.disabled(session.document==nil); Button(L10n.text("Aplicar plantilla…")) { session.sheet = .templates }; Divider(); Button(L10n.text("Editor junto al PDF")){session.setEditorMode(.combined)};Button(L10n.text("Vista previa PDF")) { session.openProof() };Button(L10n.text("Actualizar PDF")){session.compile()}.keyboardShortcut("r",modifiers:[.command,.shift]).disabled(session.document==nil || session.compiling); Button(L10n.text("Exportar proyecto LaTeX…")) { session.exportProject() };Divider();Button(L10n.text("Localizar selección en el PDF")){session.locateSelectionInPDF()}.keyboardShortcut("j",modifiers:[.command,.option]).disabled(session.document==nil || session.synchronizing) }
+        documentCommands
+
         CommandMenu(L10n.text("Referencias")) { Button(L10n.text("Insertar cita…")) { session.sheet = .citation }.disabled(session.showProof); Button(L10n.text("Biblioteca…")) { session.sheet = .library }; Button(L10n.text("Importar bibliografía…")) { session.importReferences() }; Divider(); Button(L10n.text("Exportar BibTeX…")) { session.exportBibliography(csl:false) }; Button(L10n.text("Exportar CSL-JSON…")) { session.exportBibliography(csl:true) } }
         CommandGroup(after:.toolbar) { Button(L10n.text("Páginas / continuo")) { session.pageMode.toggle() }; Button(L10n.text("Modo concentración")) { session.focusMode.toggle() }.keyboardShortcut("f",modifiers:[.command,.shift]); Button(L10n.text("Mostrar inspector")) { session.inspector.toggle() } }
         CommandGroup(replacing:.help) {
@@ -54,6 +55,31 @@ struct AppCommands:Commands {
             #if DEBUG
             Button(L10n.text("Capturar evidencia de desarrollo")){DevelopmentEvidence.capture()}.keyboardShortcut("s",modifiers:[.command,.option,.control])
             #endif
+        }
+    }
+    @CommandsBuilder private var documentCommands:some Commands {
+        CommandMenu(L10n.text("Documento")) {
+            Group {
+                Button(L10n.text("Revisar documento…")){session.showDocumentReview()}
+                Button(L10n.text("Notas de revisión…")){session.sheet = .notes}
+                Button(L10n.text("Historial local…")){session.sheet = .history}
+                Button(L10n.text("Propiedades")){session.showDocumentProperties()}
+                Button(L10n.text("Resumen / Abstract…")){session.showAbstractEditor()}
+                Button(L10n.text("Aplicar plantilla…")){session.sheet = .templates}
+            }.disabled(session.document==nil)
+            Divider()
+            Group {
+                Button(L10n.text("Editor junto al PDF")){session.setEditorMode(.combined)}
+                Button(L10n.text("Vista previa PDF")){session.openProof()}
+                Button(L10n.text("Actualizar PDF")){session.compile()}.keyboardShortcut("r",modifiers:[.command,.shift]).disabled(session.compiling)
+                Menu(L10n.text("Exportar")) {
+                    Button(L10n.text("Proyecto LaTeX en carpeta…")){session.exportProject()}
+                    Button(L10n.text("ZIP editorial…")){session.sheet = .editorial}
+                    Button(L10n.text("Markdown con recursos…")){session.sheet = .markdown}
+                }
+                Button(L10n.text("Localizar selección en el PDF")){session.locateSelectionInPDF()}.keyboardShortcut("j",modifiers:[.command,.option]).disabled(session.synchronizing)
+                Button(L10n.text("Ficha de cita")){session.showCitationCard.toggle()}.keyboardShortcut("c",modifiers:[.command,.option])
+            }.disabled(session.document==nil)
         }
     }
     // Older macOS SDKs limit CommandsBuilder to ten children per group.

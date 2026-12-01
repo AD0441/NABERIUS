@@ -14,7 +14,7 @@ Lector oficial SyncTeX 1.31 de Jérôme Laurens, copyright 2008–2024, licencia
 
 ## Motor y frameworks
 
-Tectonic es una dependencia externa opcional detectada en el sistema o seleccionada por el usuario; no se redistribuye su binario. https://tectonic-typesetting.github.io/ . SwiftUI, AppKit, PDFKit, JavaScriptCore, CryptoKit y Compression pertenecen al SDK de Apple. Los SF Symbols se usan dentro de controles nativos; no se exportan como recursos independientes.
+Desde 0.12.0 se redistribuye el ejecutable oficial arm64 de Tectonic como proceso separado, con sus avisos y procedencia descritos abajo. El usuario puede elegir otro ejecutable local. https://tectonic-typesetting.github.io/ . SwiftUI, AppKit, PDFKit, JavaScriptCore, CryptoKit y Compression pertenecen al SDK de Apple. Los SF Symbols se usan dentro de controles nativos; no se exportan como recursos independientes.
 
 ## Icono
 
@@ -23,3 +23,9 @@ Interpretación geométrica original del sello histórico de Naberius, consultad
 ## Latin Modern
 
 Latin Modern 2.005, B. Jackowski y J. M. Nowacki, en nombre de TeX Users Groups; derivada de Computer Modern de Donald E. Knuth. Procedencia: https://ctan.org/tex-archive/fonts/lm . Se distribuyen sin modificar los cuatro estilos lmroman10-{regular,bold,italic,bolditalic}.otf. Licencia GUST Font License, con README y manifiesto originales en Sources/NaberiusCore/Resources/Fonts/. Se copian también al proyecto LaTeX exportado. El registro de CoreText es exclusivo del proceso; no instala fuentes globales.
+
+SwiftMath, commit dc079d84dfdc2f782a124c1506d025ed15967f4e: vista matemática rápida nativa. Copyright (c) 2023 Computer Inspirations, licencia MIT, conservada en docs/licenses/SwiftMath-MIT.txt. Sus fuentes y avisos se incluyen en SwiftMath_SwiftMath.bundle/mathFonts.bundle. La composición PDF de Naberius sigue a cargo de Tectonic. https://github.com/mgriebling/SwiftMath
+
+## Tectonic 0.17.0 incluido
+
+El paquete macOS incorpora el ejecutable oficial arm64 de Tectonic, distribuido como proceso separado. Procedencia, SHA-256 del archivo original y del binario en `Resources/tectonic-release.json`; descarga reproducible explícita mediante `script/prepare_engine.py --download`. Fuente y licencia originales: https://github.com/tectonic-typesetting/tectonic/tree/tectonic%400.17.0. Se conservan `docs/licenses/Tectonic-MIT.txt` y los archivos LICENSE del código fuente en `docs/licenses/Tectonic/`. Tectonic indica que componentes derivados tienen otras licencias; sus fuentes y avisos originales siguen disponibles en ese repositorio y en la versión enlazada. Los paquetes/fuentes TeX obtenidos durante la preparación se guardan en la caché del usuario, con sus licencias propias; no forman parte del binario de Naberius.

@@ -10,7 +10,7 @@ public enum LaTeX {
         let greek:[Character:String] = [
             "α":"\\alpha ","β":"\\beta ","γ":"\\gamma ","δ":"\\delta ","ε":"\\epsilon ","η":"\\eta ","θ":"\\theta ","ι":"\\iota ","κ":"\\kappa ","λ":"\\lambda ","μ":"\\mu ","ν":"\\nu ","ξ":"\\xi ","π":"\\pi ","ρ":"\\rho ","σ":"\\sigma ","τ":"\\tau ","υ":"\\upsilon ","φ":"\\phi ","χ":"\\chi ","ψ":"\\psi ","ω":"\\omega ",
             "Γ":"\\Gamma ","Δ":"\\Delta ","Θ":"\\Theta ","Λ":"\\Lambda ","Ξ":"\\Xi ","Π":"\\Pi ","Σ":"\\Sigma ","Υ":"\\Upsilon ","Φ":"\\Phi ","Ψ":"\\Psi ","Ω":"\\Omega ",
-            "∞":"\\infty ","×":"\\times ","÷":"\\div ","≤":"\\leq ","≥":"\\geq ","≠":"\\neq ","∂":"\\partial ","∇":"\\nabla ","∈":"\\in ","ℝ":"\\mathbb{R}","ℕ":"\\mathbb{N}","ℤ":"\\mathbb{Z}"
+            "∞":"\\infty ","×":"\\times ","÷":"\\div ","≤":"\\leq ","≥":"\\geq ","≠":"\\neq ","∂":"\\partial ","∇":"\\nabla ","∈":"\\in ","ℝ":"\\mathbb{R}","ℕ":"\\mathbb{N}","ℤ":"\\mathbb{Z}","ζ":"\\zeta ","±":"\\pm ","·":"\\cdot ","≈":"\\approx ","≡":"\\equiv ","⊥":"\\perp ","∥":"\\parallel ","∑":"\\sum ","∫":"\\int ","∉":"\\notin ","∪":"\\cup ","∩":"\\cap ","⊂":"\\subset ","⊆":"\\subseteq ","∅":"\\emptyset ","∀":"\\forall ","∃":"\\exists ","→":"\\rightarrow ","←":"\\leftarrow ","↔":"\\leftrightarrow ","⇒":"\\Rightarrow ","⇔":"\\Leftrightarrow ","ℂ":"\\mathbb{C}","ℚ":"\\mathbb{Q}"
         ]
         return text.map { c in if let g = greek[c] { g } else if c.isLetter || c.isNumber || "+-=().,[] ".contains(c) { String(c) } else { "\\text{\(escape(String(c)))}" } }.joined()
     }
@@ -154,6 +154,7 @@ public enum LaTeX {
     static let fitMathDefinition = #"""
     \newsavebox{\NaberiusMathBox}
     \newdimen\NaberiusMathWidth
+    \providecommand{\NaberiusEquationID}{preview}
     \providecommand{\NaberiusFitMath}[3]{%
       \begingroup
       \NaberiusMathWidth=\linewidth
@@ -168,6 +169,7 @@ public enum LaTeX {
       \fi
       \ifdim\NaberiusMathWidth<1pt \NaberiusMathWidth=1pt\fi
       \sbox{\NaberiusMathBox}{\mathsurround=0pt$#1#3$}%
+      \typeout{NABERIUS-MATH:\NaberiusEquationID:\the\wd\NaberiusMathBox:\the\NaberiusMathWidth}%
       \ifdim\wd\NaberiusMathBox>\NaberiusMathWidth
         \resizebox{\NaberiusMathWidth}{!}{\usebox{\NaberiusMathBox}}%
       \else
@@ -193,7 +195,7 @@ public enum LaTeX {
         case .equation:
             let style=n.inline ? "\\textstyle" : "\\displaystyle"
             let numbered=n.numbered && !n.inline ? 1 : 0
-            let eq="\\NaberiusFitMath{\(style)}{\(numbered)}{\(equation(n.math))}"
+            let eq="{\\def\\NaberiusEquationID{\(n.id.uuidString)}\\NaberiusFitMath{\(style)}{\(numbered)}{\(equation(n.math))}}"
             if n.inline { return "$\(eq)$" }
             return n.numbered ? "\\begin{equation}\(eq)\(label)\\end{equation}" : "\\[\(eq)\\]"
         case .citation:
@@ -338,8 +340,10 @@ public struct CompositionFailure:LocalizedError,Sendable {
     public let log:String
     public let engine:URL
     public var diagnostics:[ReviewDiagnostic]=[]
+    public enum Reason:Equatable,Sendable {case typesetting,timeout}
+    public var reason:Reason = .typesetting
     public var errorDescription:String? {summary}
-    public var canPrepareResources:Bool {Composer.needsResources(log:log)}
+    public var canPrepareResources:Bool {reason == .typesetting && Composer.needsResources(log:log)}
 }
 public struct Compilation: Sendable {
     public let pdf: URL
@@ -347,6 +351,7 @@ public struct Compilation: Sendable {
     public let engine: URL
     public let completedAt: Date
     public let elapsed: TimeInterval
+    public var equationWidths:[UUID:EquationWidth]=[:]
     public var synchronization:PDFSynchronization?=nil
     public var diagnostics:[ReviewDiagnostic]=[]
 }
@@ -358,22 +363,24 @@ public enum Composer {
     }
     static func enginePaths(custom:String,environment:[String:String],home:URL)->[String] {
         let runtime=home.appendingPathComponent(".cache/codex-runtimes/codex-primary-runtime/dependencies/native/tectonic/tectonic").path
-        let candidates=[custom,environment["CODEX_TECTONIC_PATH"] ?? "",
+        let candidates=[custom,TectonicRuntime.bundledURL?.path ?? "",environment["CODEX_TECTONIC_PATH"] ?? "",
                         "/opt/homebrew/bin/tectonic","/usr/local/bin/tectonic",
                         runtime,"/Applications/ChatGPT.app/Contents/Resources/tectonic/tectonic"]
         let path=(environment["PATH"] ?? "").split(separator:":").map {String($0)+"/tectonic"}
         return (candidates+path).filter {($0 as NSString).isAbsolutePath}
     }
-    @concurrent public static func compile(_ d: NabDocument, engine: URL, allowNetwork: Bool = false) async throws -> Compilation {
+    @concurrent public static func compile(_ d: NabDocument, engine: URL, allowNetwork: Bool = false, cacheDirectory:URL?=nil) async throws -> Compilation {
         try Task.checkCancellation()
+        _=try await TectonicRuntime.inspect(engine)
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("Naberius-"+UUID().uuidString)
         do {
             let project=try LaTeX.writeProject(d,at:work,synchronized:true)
             let main=project.main
             if let package=d.template.package,package.plan.requiredEngine != "tectonic" || package.plan.bibliographyBackend=="biber" {throw NabError.invalid(L10n.text("El paquete requiere LuaLaTeX o Biber, que no están disponibles con este motor. Sus archivos y configuración se conservan."))}
             do {
-                var result=try await run(engine:engine,work:main.deletingLastPathComponent(),allowNetwork:allowNetwork,isolationRoot:d.template.package==nil ? nil : work,synchronized:true,sources:project.sources)
+                var result=try await run(engine:engine,work:main.deletingLastPathComponent(),allowNetwork:allowNetwork,isolationRoot:work,synchronized:true,sources:project.sources,cacheDirectory:cacheDirectory)
                 result.synchronization=PDFSynchronization(documentID:d.id,pdf:result.pdf,sources:project.sources)
+                result.equationWidths=EquationWidth.read(log:result.log,allowed:Set(d.nodes.filter{$0.kind == .equation}.map(\.id)))
                 result.diagnostics=CompositionDiagnostics.parse(log:result.log,sources:project.sources,workingDirectory:main.deletingLastPathComponent())
                 return result
             } catch var failure as CompositionFailure {
@@ -384,8 +391,8 @@ public enum Composer {
     }
     /// Prepares common mathematical glyphs using this template's own fonts.
     /// A separate copy keeps probe equations out of the user's document and PDF.
-    @concurrent public static func prepareResources(_ document:NabDocument,engine:URL)async throws {
-        let current=try await compile(document,engine:engine,allowNetwork:true)
+    @concurrent public static func prepareResources(_ document:NabDocument,engine:URL,cacheDirectory:URL?=nil)async throws {
+        let current=try await compile(document,engine:engine,allowNetwork:true,cacheDirectory:cacheDirectory)
         await discard(current)
         try Task.checkCancellation()
         var probe=document
@@ -409,12 +416,12 @@ public enum Composer {
             probe.insert(equation)
         }
         probe.schemaVersion=max(probe.schemaVersion,probe.minimumSchemaVersion)
-        let result=try await compile(probe,engine:engine,allowNetwork:true)
+        let result=try await compile(probe,engine:engine,allowNetwork:true,cacheDirectory:cacheDirectory)
         await discard(result)
         try Task.checkCancellation()
         var preview=MathExpression()
         preview.root=matrix
-        let rendered=try await compileMath(preview,engine:engine,allowNetwork:true)
+        let rendered=try await compileMath(preview,engine:engine,allowNetwork:true,cacheDirectory:cacheDirectory)
         await discard(rendered)
     }
 
@@ -428,8 +435,9 @@ public enum Composer {
             directory=directory.deletingLastPathComponent()
         }
     }
-    @concurrent public static func compileMath(_ math: MathExpression, engine: URL, allowNetwork: Bool = false) async throws -> Compilation {
+    @concurrent public static func compileMath(_ math: MathExpression, engine: URL, allowNetwork: Bool = false, cacheDirectory:URL?=nil) async throws -> Compilation {
         try math.structure?.validate()
+        _=try await TectonicRuntime.inspect(engine)
         let work = FileManager.default.temporaryDirectory.appendingPathComponent("Naberius-Math-"+UUID().uuidString)
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
         do {
@@ -439,13 +447,14 @@ public enum Composer {
                 "\\begin{document}", "\\[\\NaberiusFitMath{\\displaystyle}{0}{"+LaTeX.equation(math)+"}\\]", "\\end{document}"
             ]).joined(separator:"\n")
             try source.write(to:work.appendingPathComponent("main.tex"),atomically:true,encoding:.utf8)
-            return try await run(engine:engine,work:work,allowNetwork:allowNetwork)
+            return try await run(engine:engine,work:work,allowNetwork:allowNetwork,isolationRoot:work,cacheDirectory:cacheDirectory)
         } catch {
             try? FileManager.default.removeItem(at:work)
             throw error
         }
     }
     static func needsResources(log:String)->Bool {
+        if log.contains("this bundle isn't cached") {return true}
         // An editorial class absent from its ZIP must be supplied by its owner.
         if log.range(of:#"File [`']([^`']+\.cls)' not found"#,options:.regularExpression) != nil {return false}
         return log.localizedCaseInsensitiveContains("not in cache") ||
@@ -464,43 +473,62 @@ public enum Composer {
             let font=(log as NSString).substring(with:match.range(at:1))
             return L10n.format("Faltan fuentes de LaTeX en la caché local (%@). En Configuración → Composición, pulsa «Preparar recursos…» para preparar la fuente de la plantilla.",font)
         }
-        let missingCache=log.lowercased().contains("not in cache") || log.contains("only-cached") || (!allowNetwork && (log.contains("not loadable: Metric") || log.contains("Could not locate a virtual/physical font for TFM") || log.contains("not found") && log.contains("LaTeX Error: File")))
+        let missingCache=log.contains("this bundle isn't cached") || log.lowercased().contains("not in cache") || log.contains("only-cached") || (!allowNetwork && (log.contains("not loadable: Metric") || log.contains("Could not locate a virtual/physical font for TFM") || log.contains("not found") && log.contains("LaTeX Error: File")))
         return missingCache ? L10n.text("Faltan paquetes o fuentes de LaTeX en la caché local. Prepáralos desde Configuración → Composición con «Preparar recursos…». Puedes seguir escribiendo y guardando.") : L10n.text("LaTeX no pudo componer este PDF. Puedes seguir escribiendo y guardando; revisa los detalles de composición.")
     }
-    @concurrent private static func run(engine: URL, work: URL, allowNetwork: Bool,isolationRoot:URL?=nil,synchronized:Bool=false,sources:[UUID:URL]=[:]) async throws -> Compilation {
+    @concurrent static func run(engine: URL, work: URL, allowNetwork: Bool,isolationRoot:URL?=nil,synchronized:Bool=false,sources:[UUID:URL]=[:],timeLimit:TimeInterval?=nil,cacheDirectory:URL?=nil) async throws -> Compilation {
         try Task.checkCancellation()
+        let engineURL=TectonicRuntime.physicalURL(engine)
         let started = Date()
+        try FileManager.default.createDirectory(at:cacheDirectory ?? TectonicRuntime.cacheDirectory,withIntermediateDirectories:true)
         let logURL = work.appendingPathComponent("composition.log")
         FileManager.default.createFile(atPath:logURL.path,contents:nil)
         let handle = try FileHandle(forWritingTo:logURL); defer { try? handle.close() }
-        let p = Process(); p.executableURL = engine; p.currentDirectoryURL = work
+        let p = Process(); p.executableURL = engineURL; p.currentDirectoryURL = work
         p.arguments = ["-X","compile","--untrusted","--keep-logs","--outdir",work.path] + (synchronized ? ["--synctex"] : []) + (allowNetwork ? [] : ["--only-cached"]) + [work.appendingPathComponent("main.tex").path]
         if let isolationRoot {
             guard FileManager.default.isExecutableFile(atPath:"/usr/bin/sandbox-exec") else {throw NabError.invalid(L10n.text("No se pudo aislar el compilador de la plantilla. El paquete se conserva sin ejecutar."))}
             p.executableURL=URL(fileURLWithPath:"/usr/bin/sandbox-exec")
-            let profile=TemplateSandbox.profile(engine:engine,root:isolationRoot,allowNetwork:allowNetwork)
+            let profile=TemplateSandbox.profile(engine:engineURL,root:isolationRoot,allowNetwork:allowNetwork,cacheDirectory:cacheDirectory ?? TectonicRuntime.cacheDirectory)
             try profile.write(to:isolationRoot.appendingPathComponent("compiler.sb"),atomically:true,encoding:.utf8)
-            p.arguments=["-p",profile,engine.path]+(p.arguments ?? [])
+            p.arguments=["-p",profile,engineURL.path]+(p.arguments ?? [])
         }
-        var env = ProcessInfo.processInfo.environment; env["TECTONIC_UNTRUSTED_MODE"] = "1"; env["openin_any"] = "p"; env["openout_any"] = "p"
-        if let isolationRoot {
-            let temporary=isolationRoot.appendingPathComponent("engine-temporary")
-            try FileManager.default.createDirectory(at:temporary,withIntermediateDirectories:true)
-            env["TMPDIR"]=temporary.path+"/"
-        }
+        let temporary=isolationRoot?.appendingPathComponent("engine-temporary") ?? work
+        try FileManager.default.createDirectory(at:temporary,withIntermediateDirectories:true)
+        let env=TectonicRuntime.environment(temporary:temporary,cache:cacheDirectory)
         p.environment = env
         p.standardOutput = handle; p.standardError = handle
         return try await withTaskCancellationHandler {
             try p.run()
-            let deadline = Date().addingTimeInterval(allowNetwork ? 900 : 90)
-            while p.isRunning {
-                if Task.isCancelled || Date() > deadline { p.terminate(); p.waitUntilExit(); throw NabError.cancelled }
-                try await Task.sleep(for:.milliseconds(100))
+            let limit=timeLimit ?? (allowNetwork ? 900 : 90)
+            let clock=ContinuousClock(),deadline=clock.now.advanced(by:.seconds(max(0,limit)))
+            do {
+                while p.isRunning {
+                    try Task.checkCancellation()
+                    if clock.now>=deadline {
+                        p.terminate();p.waitUntilExit()
+                        let log=readCompositionLog(output:logURL,work:work)
+                        let summary=L10n.format("LaTeX agotó el tiempo de composición (%@ s). El documento y el último PDF válido se conservan. Revisa los detalles y vuelve a componer.",Int(limit))
+                        let timeout=ReviewDiagnostic(id:"tex-timeout",severity:.error,title:L10n.text("Tiempo de composición agotado"),detail:summary)
+                        let findings=[timeout]+CompositionDiagnostics.parse(log:log,sources:sources,workingDirectory:work)
+                        throw CompositionFailure(summary:summary,log:String(log.suffix(40000)),engine:engine,diagnostics:findings,reason:.timeout)
+                    }
+                    try await Task.sleep(for:.milliseconds(100))
+                }
+                try Task.checkCancellation()
+            } catch {
+                if p.isRunning {p.terminate()}
+                p.waitUntilExit()
+                throw error
             }
-            let log = ((try? String(contentsOf:logURL,encoding:.utf8)) ?? "")+"\n"+((try? String(contentsOf:work.appendingPathComponent("main.log"),encoding:.utf8)) ?? "")
+            let log=readCompositionLog(output:logURL,work:work)
             let pdf = work.appendingPathComponent("main.pdf")
             guard p.terminationStatus == 0, FileManager.default.fileExists(atPath:pdf.path) else { throw CompositionFailure(summary:failureSummary(log:log,allowNetwork:allowNetwork),log:String(log.suffix(40000)),engine:engine,diagnostics:CompositionDiagnostics.parse(log:log,sources:sources,workingDirectory:work)) }
             return Compilation(pdf:pdf,log:log,engine:engine,completedAt:Date(),elapsed:Date().timeIntervalSince(started))
         } onCancel: { if p.isRunning { p.terminate() } }
     }
+    private static func readCompositionLog(output:URL,work:URL)->String {
+        ((try? String(contentsOf:output,encoding:.utf8)) ?? "")+"\n"+((try? String(contentsOf:work.appendingPathComponent("main.log"),encoding:.utf8)) ?? "")
+    }
+
 }
