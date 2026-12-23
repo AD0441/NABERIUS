@@ -1,8 +1,8 @@
 # Verificación — 30 de octubre de 2026
 
-Nota de conservación — 5 de diciembre de 2026: los registros locales completos se limitan ahora a 0.12.0 y 0.13.0. Se retiraron logs antiguos, exports reproducibles y copias de revisión duplicadas. Sus menciones siguientes describen ejecuciones históricas; los archivos versionados anteriores se recuperan desde Git. La evidencia actual de uso, diseño y licencias permanece. Ver [limpieza del proyecto](PROJECT_CLEANUP.md).
+Conservación actual — 23 de diciembre de 2026: los registros completos de la raíz se limitan a 0.13.0 y 0.13.1. Los anteriores se recuperan desde Git o la copia fuente de la versión anterior. Se retiraron logs antiguos, exports reproducibles y copias de revisión duplicadas. Sus menciones siguientes describen ejecuciones históricas; los archivos versionados anteriores se recuperan desde Git. La evidencia actual de uso, diseño y licencias permanece. Ver [limpieza del proyecto](PROJECT_CLEANUP.md).
 
-**Versión actual 0.2.0: 40 pruebas correctas.** La sección inicial conserva las mediciones y ensayos de 0.1.0; la revisión 0.2.0 al final detalla la nueva composición y sus evidencias.
+**Estado histórico 0.2.0: 40 pruebas correctas.** La sección inicial conserva las mediciones y ensayos de 0.1.0; la revisión 0.2.0 al final detalla la nueva composición y sus evidencias.
 
 ## Entorno
 
@@ -305,3 +305,17 @@ Las 16 capturas son renders nativos con datos sintéticos en Aqua/Dark Aqua, no 
 Paquete optimizado `release`, 0.13.0 build 18, firmado ad hoc y comprobado con `codesign --verify --deep --strict`. SHA-256 del ZIP: `3dfab99d3d5cd9ed32e0eba45808f0707d424c5943209bf69a4327228da38bbe`. Un auxiliar de desarrollo enlazado contra el Core optimizado se ejecutó como binario de una **copia** del bundle con entorno limpio y `PATH=/usr/bin:/bin`: identificó el Tectonic incluido y compuso PDF con red denegada. El auxiliar no se distribuye como funcionalidad. [Identidad del paquete](writing-tools/package-verification.json) · [PDF de comprobación](writing-tools/bundled-engine.pdf).
 
 Instalación verificada en `/Applications/Naberius.app`, única copia activa. La anterior 0.12.0 quedó en la Papelera. Se compararon byte a byte ejecutable, motor y manifiesto con el ZIP extraído. Continúan pendientes instalación en otro Mac, Developer ID/notarización y recorrido físico integral; accesibilidad integral aplazada por decisión del usuario.
+
+## 0.13.1 — 23 de diciembre de 2026
+
+Validación del ref limpio `8dd7dffc425bd344cb5a452980757295c04d2340` con `NABERIUS_COMPOSE=1` y el motor local incluido ya instalado. Core: 145 pruebas declaradas, 143 ejecutadas y dos optativas omitidas. App: 84 declaradas, 78 ejecutadas y seis capturas optativas omitidas. **221 pruebas funcionales ejecutadas, todas aprobadas**; ocho omisiones optativas. [Registro completo](../test-results-0.13.1.txt).
+
+Incluye la nueva cobertura de autores formados por delimitadores, numeración de ecuaciones en línea/bloque, identidad de párrafos vacíos y multilínea, anclas de notas al aplicar estilos y deshacer, recuperación al volver a Inicio y al salir, reintento tras reparar el almacenamiento, restauración sin documentos fantasma y cancelación de exportaciones. Las integraciones Tectonic/SyncTeX siguen produciendo PDF real. La revisión independiente, las mediciones y la prueba de mutación se conservan en [quality](quality/README.md).
+
+La versión actual conserva las capturas de 0.13.0 porque la corrección no rediseña la interfaz. Las pruebas automáticas y las vistas sintéticas no sustituyen un recorrido físico completo ni una auditoría de accesibilidad. La firma sigue siendo ad hoc; Developer ID, notarización e instalación en otro Mac permanecen pendientes.
+
+### Paquete e instalación 0.13.1
+
+El ZIP optimizado pasó la firma ad hoc estricta, versión 0.13.1/build 19, mínimo macOS 14 y arquitectura arm64. El motor y el ejecutable enlazan bibliotecas del sistema. SHA-256: `6fabd6baca706045b2925b9b4c53fff803d8b76b11b8ed63efc74459a13766a4`. Un auxiliar enlazado contra el Core optimizado se ejecutó como binario de una **copia** del paquete extraído, con entorno limpio y `PATH=/usr/bin:/bin`. Identificó Tectonic 0.17.0 incluido, comprobó su identidad y compuso un PDF de 13414 bytes con red denegada por el sistema. El auxiliar no se distribuye en la app.
+
+Se instaló en `/Applications/Naberius.app` mediante el instalador transaccional, sin terminar ningún proceso del usuario. Ejecutable, motor y manifiesto instalados coinciden byte a byte con el ZIP verificado; la firma estricta vuelve a pasar. No hay una segunda app en `~/Applications` ni en la raíz del proyecto. La 0.13.0 anterior se movió a la Papelera; su ZIP público y código fuente permanecen en `Version-anterior/`, excluido de Git. [Verificación estructurada de la entrega](releases/0.13.1.json).

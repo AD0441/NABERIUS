@@ -38,6 +38,6 @@ Base: 206 pruebas funcionales ejecutadas. Cierre: **221 ejecutadas y aprobadas**
 
 Se invirtió deliberadamente `!node.inline` en el índice y se ejecutó la regresión de numeración: falló como debía. Después se restauró el archivo y pasó la batería completa. [Registro de mutación](mutation.json) y [verificación estructurada](verification.json).
 
-Los logs completos y el checkout de prueba fueron temporales. Esta carpeta conserva la evidencia compacta actual; el paquete de comprobación no sustituye la app instalada ni la descarga pública 0.13.0. No hubo cambios de apariencia ni certificación nueva de interacción física.
+Los logs completos y el checkout de prueba fueron temporales. Esta carpeta conserva la evidencia compacta actual; ese paquete de comprobación no se instaló ni publicó; en ese momento la app instalada y la descarga pública eran 0.13.0. La entrega 0.13.1 se empaquetó y verificó por separado: [identidad e instalación](../releases/0.13.1.json) y [registro de entrega](../TESTING.md#0131--23-de-diciembre-de-2026). No hubo cambios de apariencia ni certificación nueva de interacción física.
 
 La terminación inmediata de los procesos auxiliares de ZIP sigue siendo una mejora opcional: la espera se ejecuta fuera del actor principal y los tamaños están limitados, pero el proceso ya iniciado termina antes de comprobar la cancelación. Se conserva como trabajo posterior, responsable de seguimiento: Codex.

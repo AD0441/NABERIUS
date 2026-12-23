@@ -1,0 +1,66 @@
+{
+  "version": "0.13.1",
+  "build": "19",
+  "bundleIdentifier": "cl.sebastianpasten.Naberius",
+  "minimumOS": "14.0",
+  "archive": {
+    "name": "Naberius.zip",
+    "size": 28122418,
+    "sha256": "6fabd6baca706045b2925b9b4c53fff803d8b76b11b8ed63efc74459a13766a4"
+  },
+  "engine": {
+    "version": "0.17.0",
+    "architecture": "arm64",
+    "url": "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-aarch64-apple-darwin.tar.gz",
+    "archiveSHA256": "a3f1cac7c5678f01661a92212f58480ae3b0634115d880dbc59e2953ded45667",
+    "binarySHA256": "b52b5a730e2b0b33087304f7720f649603953f270a6b1c88bb031e1ae01f7f9c",
+    "sha256": "f98b78d84f95d0a03a560451a3e2b7978106023637238668cbd35fb6d4f979aa"
+  },
+  "strictSignatureVerified": true,
+  "testedRef": "8dd7dffc425bd344cb5a452980757295c04d2340",
+  "verifiedOn": "2026-12-23",
+  "configuration": "release",
+  "signing": "ad hoc",
+  "notarized": false,
+  "releaseURL": "https://github.com/AD0441/NABERIUS/releases/tag/v0.13.1",
+  "tests": {
+    "coreDeclared": 145,
+    "coreExecuted": 143,
+    "appDeclared": 84,
+    "appExecuted": 78,
+    "optionalSkipped": 8,
+    "functionalPassed": 221,
+    "spanishCatalogKeys": 1058,
+    "log": "../../test-results-0.13.1.txt"
+  },
+  "bundledRuntimeProbe": {
+    "tool": "../../script/runtime_probe.swift",
+    "ranInCopyOfExtractedApp": true,
+    "cleanEnvironment": true,
+    "path": "/usr/bin:/bin",
+    "bundled": true,
+    "version": "0.17.0",
+    "sha256": "f98b78d84f95d0a03a560451a3e2b7978106023637238668cbd35fb6d4f979aa",
+    "networkDeniedByOS": true,
+    "pdfGenerated": true,
+    "pdfBytes": 13414,
+    "pdfSHA256": "5bf005f118f6b77788333126d03b95e2b0ea19640fd2ec7a64ff02cedd6c1ba9",
+    "probeNotDistributed": true
+  },
+  "installation": {
+    "destination": "/Applications/Naberius.app",
+    "version": "0.13.1",
+    "build": "19",
+    "strictSignatureVerified": true,
+    "matchesVerifiedArchive": {
+      "Contents/MacOS/Naberius": true,
+      "Contents/Resources/Engine/tectonic": true,
+      "Contents/Resources/Engine/manifest.json": true
+    },
+    "onlyActiveCopyChecked": true,
+    "previousVersion": "0.13.0",
+    "previousBundleMovedToTrash": true,
+    "previousArchiveRetainedLocally": true
+  },
+  "scope": "Automated functional tests, strict package verification, offline bundled-engine probe and installed-byte comparison. No new physical UI certification, external-Mac installation or notarization."
+}
