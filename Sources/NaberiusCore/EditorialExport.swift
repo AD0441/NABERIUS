@@ -54,7 +54,10 @@ public struct EditorialExport:Sendable {
         try Self.run("/usr/bin/ditto",["-c","-k","--norsrc","--noextattr",directory.path,temp.path])
         try Task.checkCancellation()
         try Self.run("/usr/bin/unzip",["-tqq",temp.path])
-        try Data(contentsOf:temp).write(to:destination,options:.atomic)
+        try Task.checkCancellation()
+        let archive=try Data(contentsOf:temp)
+        try Task.checkCancellation()
+        try archive.write(to:destination,options:.atomic)
     }
     private static func run(_ executable:String,_ arguments:[String])throws {
         let process=Process();process.executableURL=URL(fileURLWithPath:executable);process.arguments=arguments

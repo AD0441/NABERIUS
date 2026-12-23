@@ -145,7 +145,7 @@ struct Recent: Codable, Identifiable {
         recoveryFiles = (try? FileManager.default.contentsOfDirectory(at:support.appendingPathComponent("Recovery"),includingPropertiesForKeys:nil).filter{$0.pathExtension=="nab"}) ?? []
         undo.levelsOfUndo=100
         if CommandLine.arguments.contains("--demo") { new(example:true) }
-        else if UserDefaults.standard.bool(forKey:"reopenLast"),let last=recent.first,FileManager.default.fileExists(atPath:last.path){open(URL(fileURLWithPath:last.path))}
+        else if self.preferences.bool(forKey:"reopenLast"),let last=recent.first,FileManager.default.fileExists(atPath:last.path){open(URL(fileURLWithPath:last.path))}
     }
     func new(template: DocumentTemplate? = nil, example: Bool = false) {
         beginDocumentChange()

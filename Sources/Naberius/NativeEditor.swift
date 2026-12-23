@@ -26,7 +26,7 @@ private final class WidthFittingAttachmentCell:NSTextAttachmentCell {
 }
 
 enum RichText {
-    static func attributes(style: BlockStyle, template: DocumentTemplate, dark: Bool = false) -> [NSAttributedString.Key:Any] {
+    static func attributes(style: BlockStyle, template: DocumentTemplate) -> [NSAttributedString.Key:Any] {
         let base = template.fontSize * 1.25
         var size: Double = switch style { case .title: base*2.05; case .subtitle: base*1.1; case .heading1: base*1.5; case .heading2: base*1.25; case .heading3,.heading4: base*1.1; case .caption: base*0.85; default: base }
         if template.package != nil,style == .title {size=24*1.25}
@@ -61,7 +61,6 @@ enum RichText {
                 if let link = run.link, let u = URL(string:link), ["http","https","mailto"].contains(u.scheme ?? "") { a[.link] = u }
                 result.append(NSAttributedString(string:run.text,attributes:a))
             }
-            if b.runs.isEmpty { /* Empty paragraph still receives identity on its newline. */ }
             if blockOffset < d.blocks.count-1 { result.append(NSAttributedString(string:"\n",attributes:attrs)) }
         }
         decorateLogos(result)

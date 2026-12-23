@@ -83,14 +83,16 @@ public struct MarkdownExport:Sendable {
         text=sections.joined(separator:"\n\n")+"\n";resources=files;warnings=issues.sorted()
     }
     public func write(to directory:URL,references:[Reference])throws {
+        try Task.checkCancellation()
         guard !FileManager.default.fileExists(atPath:directory.path) else{throw NabError.invalid(L10n.text("La carpeta de exportación ya existe."))}
         try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true)
         do {
             try text.write(to:directory.appendingPathComponent("document.md"),atomically:true,encoding:.utf8)
-            for file in resources {let url=directory.appendingPathComponent(file.path);try FileManager.default.createDirectory(at:url.deletingLastPathComponent(),withIntermediateDirectories:true);try file.data.write(to:url,options:.atomic)}
+            for file in resources {try Task.checkCancellation();let url=directory.appendingPathComponent(file.path);try FileManager.default.createDirectory(at:url.deletingLastPathComponent(),withIntermediateDirectories:true);try file.data.write(to:url,options:.atomic)}
             try JSONEncoder().encode(metadata).write(to:directory.appendingPathComponent("metadata.json"),options:.atomic)
             try Bibliography.cslJSON(references).write(to:directory.appendingPathComponent("references.json"),options:.atomic)
             try Bibliography.bibTeX(references).write(to:directory.appendingPathComponent("references.bib"),atomically:true,encoding:.utf8)
+            try Task.checkCancellation()
             try warnings.joined(separator:"\n\n").write(to:directory.appendingPathComponent("EXPORT-REPORT.txt"),atomically:true,encoding:.utf8)
         } catch {try? FileManager.default.removeItem(at:directory);throw error}
     }
