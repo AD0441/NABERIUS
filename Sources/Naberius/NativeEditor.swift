@@ -317,11 +317,12 @@ final class NativeTextView: NSTextView, NSLayoutManagerDelegate {
         let selected=selectedRange(),ns=string as NSString
         let start=ns.substring(to:min(selected.location,ns.length)).components(separatedBy:"\n").count-1
         let end=ns.substring(to:min(selected.location+selected.length,ns.length)).components(separatedBy:"\n").count-1
-        var blocks=RichText.blocks(attributedString())
+        var blocks=d.blocks.isEmpty ? [Block()] : d.blocks
         let oldStyle=blocks[min(start,blocks.count-1)].style
         for i in start...min(end,blocks.count-1){blocks[i].style=style}
         session.mutate(L10n.text("Cambiar estilo")){$0.blocks=blocks}
-        let value=RichText.attributed(session.document!,citations:session.citations)
+        guard let updated=session.document else{return}
+        let value=RichText.attributed(updated,citations:session.citations,equations:session.equationImages,editingTable:session.inlineTableID)
         let delta=value.length-attributedString().length
         textStorage?.setAttributedString(value)
         let position=min(value.length,max(0,selected.location+(oldStyle == style ? 0 : delta)))
