@@ -117,9 +117,16 @@ public struct Reference: Codable, Equatable, Identifiable, Sendable {
         }
         update("title","title",title)
         if imported?.snapshot["authors"] != authors || item["author"]==nil {
-            item["author"]=authors.split(separator:";").map {name->[String:String] in
-                let pieces=name.split(separator:",",maxSplits:1).map{$0.trimmingCharacters(in:.whitespaces)}
-                return pieces.count==2 ? ["family":pieces[0],"given":pieces[1]] : ["literal":pieces[0]]
+            item["author"] = authors.split(separator: ";").compactMap { name -> [String: String]? in
+                let author = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !author.isEmpty else { return nil }
+                let pieces = author.split(separator: ",", maxSplits: 1).map {
+                    $0.trimmingCharacters(in: .whitespacesAndNewlines)
+                }
+                guard let first = pieces.first else { return ["literal": author] }
+                return pieces.count == 2
+                    ? ["family": first, "given": pieces[1]]
+                    : ["literal": first]
             }
         }
         if imported?.snapshot["year"] != year || item["issued"]==nil {
@@ -213,7 +220,7 @@ public struct NabDocument: Codable, Equatable, Identifiable, Sendable {
     public var orderedNodes: [AcademicNode] { blocks.flatMap(\.runs).compactMap { r in r.nodeID.flatMap { id in nodes.first { $0.id == id } } } }
     public func number(of id: UUID) -> Int? {
         guard let node = nodes.first(where: { $0.id == id }) else { return nil }
-        let list = orderedNodes.filter { $0.kind == node.kind && ($0.kind != .equation || $0.numbered) }
+        let list = orderedNodes.filter { $0.kind == node.kind && ($0.kind != .equation || ($0.numbered && !$0.inline)) }
         return list.firstIndex(where: { $0.id == id }).map { $0 + 1 }
     }
     public func crossReference(_ id: UUID?) -> String {
