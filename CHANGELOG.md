@@ -1,5 +1,13 @@
 # Cambios
 
+## Sin publicar — revisión de calidad
+
+- Un solo flujo de adopción de documentos y una cola de recuperación con reintentos y errores propagados al cierre, incluso desde Inicio. Apertura de checkpoints sin documentos vacíos adicionales.
+- Citas canceladas sin alertas; formato aplicado por UUID semántico, conservando párrafos vacíos, contenido multilínea y anclas de notas.
+- Autores formados por delimitadores sin cierre inesperado; numeración de ecuaciones de bloque coherente con LaTeX.
+- Índice inmutable por render para objetos, recursos, títulos y números; elimina recorridos repetidos sin modificar el esquema .nab.
+- Cancelación comprobada antes de confirmar exportaciones y eliminación de estados/parámetros sin uso. [Informe y medición](docs/quality/README.md).
+
 ## 0.13.0 — 2026-12-01
 
 - Historial local con versiones nombradas, comparación de cantidades, retención y apertura como copia.

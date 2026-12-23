@@ -1,0 +1,23 @@
+[
+  {
+    "objects": 100,
+    "before_ms": 9.873,
+    "after_ms": 3.148,
+    "ratio": 3.14,
+    "identicalLaTeX": true
+  },
+  {
+    "objects": 300,
+    "before_ms": 88.218,
+    "after_ms": 6.97,
+    "ratio": 12.66,
+    "identicalLaTeX": true
+  },
+  {
+    "objects": 600,
+    "before_ms": 483.096,
+    "after_ms": 10.04,
+    "ratio": 48.12,
+    "identicalLaTeX": true
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "reviewedRef": "fba1f76e334c47027ef48b7bc0e5dcd12c9ee9a3",
+  "mutation": "remove negation from !node.inline",
+  "exitCode": 1,
+  "regressionDetected": true,
+  "sourceRestored": true
+}

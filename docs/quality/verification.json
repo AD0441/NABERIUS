@@ -1,0 +1,47 @@
+{
+  "baselineSourceRef": "09b21fe19bd49e6a6b84f38fc767e8bbd4359b23",
+  "reviewedSourceRef": "51117549fa7beaab0fca01dccb2a416ad0e9c0e2",
+  "environment": {
+    "cpu": "Apple M1",
+    "memoryBytes": 8589934592,
+    "compiler": "Apple Swift 6.4.4",
+    "deploymentTarget": "macOS 14",
+    "benchmarkConfiguration": "release"
+  },
+  "baselineTests": {
+    "coreDeclared": 136,
+    "coreExecuted": 134,
+    "appDeclared": 78,
+    "appExecuted": 72,
+    "optionalSkipped": 8
+  },
+  "finalTests": {
+    "coreDeclared": 145,
+    "coreExecuted": 143,
+    "appDeclared": 84,
+    "appExecuted": 78,
+    "optionalSkipped": 8,
+    "functionalExecuted": 221,
+    "passed": true
+  },
+  "build": {
+    "configuration": "release",
+    "result": "passed",
+    "strictAdHocSignatureVerified": true,
+    "pinnedLocalEngine": "0.17.0",
+    "candidateArchiveSHA256": "72e5834599c30dfa7281bdd4bc9a124d65fe309902f7f76ea4270898b489ecd8",
+    "installedOrPublished": false
+  },
+  "sourceMutation": {
+    "reviewedRef": "fba1f76e334c47027ef48b7bc0e5dcd12c9ee9a3",
+    "mutation": "remove negation from !node.inline",
+    "exitCode": 1,
+    "regressionDetected": true,
+    "sourceRestored": true
+  },
+  "review": {
+    "core": "No required regressions found in index, metadata and cancellation changes.",
+    "app": "Both material fix-review findings resolved: semantic multiline selection and retryable recovery.",
+    "scope": "Source review plus automated integration; no physical UI, whole-app typing, memory or energy certification."
+  }
+}
