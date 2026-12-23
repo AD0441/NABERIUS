@@ -104,6 +104,7 @@ public enum LaTeX {
     }
     static func body(_ d:NabDocument,citations:CitationOutput,omitTitle:Bool=false,blockOutput:((Block,String)->String)?=nil)->String {
         let kind=d.template.effectiveLayout.documentClass
+        let index=DocumentIndex(d)
         var lines:[String]=[]
         var activeList: String?
         var inAppendices = false
@@ -116,7 +117,7 @@ public enum LaTeX {
                 activeList = list
             }
             let text = block.semanticRuns.map { run -> String in
-                if let id = run.nodeID, let n = d.nodes.first(where: { $0.id == id }) { return node(n, in: d, citations: citations) }
+                if let id = run.nodeID, let n = index.nodesByID[id] { return node(n, in: d, index: index, citations: citations) }
                 var value = bodyText(run.text)
                 if run.bold { value = "\\textbf{\(value)}" }; if run.italic { value = "\\textit{\(value)}" }
                 if run.script > 0 { value = "\\textsuperscript{\(value)}" }; if run.script < 0 { value = "\\textsubscript{\(value)}" }
@@ -178,20 +179,20 @@ public enum LaTeX {
       \endgroup
     }
     """#
-    private static func node(_ n: AcademicNode, in d: NabDocument, citations: CitationOutput) -> String {
+    private static func node(_ n: AcademicNode, in d: NabDocument, index: DocumentIndex, citations: CitationOutput) -> String {
         let label = "\\label{n\(n.id.uuidString)}"
         let note = [n.note,n.source.isEmpty ? "" : "Fuente: "+n.source].filter{!$0.isEmpty}.map(escape).joined(separator:"\\par ")
         switch n.kind {
         case .figure:
-            guard let asset = d.assets.first(where: { $0.id == n.assetID }) else { return "[Imagen no encontrada]" }
+            guard let assetID = n.assetID, let asset = index.assetsByID[assetID] else { return "[Imagen no encontrada]" }
             let file = asset.id.uuidString+"."+assetExtension(asset)
             let alignment = n.alignment == "left" ? "\\raggedright" : (n.alignment == "right" ? "\\raggedleft" : "\\centering")
             let content = "\\includegraphics[width=\(min(n.width/520,1))\\linewidth]{assets/\(file)}"
             if d.template.effectiveLayout.documentClass == .letter {
-                return "\\par\\medskip\\phantomsection\(label){\(alignment)\(content)\\par\\small Figura \(d.number(of:n.id) ?? 0). \(bodyText(n.caption))\\par\(note)\\par}"
+                return "\\par\\medskip\\phantomsection\(label){\(alignment)\(content)\\par\\small Figura \(index.number(of:n.id) ?? 0). \(bodyText(n.caption))\\par\(note)\\par}"
             }
             return "\\begin{figure}[htbp]\(alignment)\n\(content)\n\\caption{\(bodyText(n.caption))}\(label)\n{\\small \(note)}\n\\end{figure}"
-        case .table: return table(n,in:d)
+        case .table: return table(n,in:d,index:index)
         case .equation:
             let style=n.inline ? "\\textstyle" : "\\displaystyle"
             let numbered=n.numbered && !n.inline ? 1 : 0
@@ -203,23 +204,23 @@ public enum LaTeX {
             return escape(citations.citations[n.id] ?? "[Referencia no encontrada]")
         case .crossReference:
             guard let target = n.targetID else { return "[Destino no encontrado]" }
-            if d.blocks.contains(where:{$0.id==target && $0.style.headingLevel != nil}) { return "\\hyperref[b\(target.uuidString)]{\(escape(d.crossReference(target)))}" }
-            guard d.number(of:target) != nil else { return "[Destino no encontrado]" }
-            return "\\hyperref[n\(target.uuidString)]{\(escape(d.crossReference(target)))}"
+            if index.heading(for:target) != nil { return "\\hyperref[b\(target.uuidString)]{\(escape(index.crossReference(target)))}" }
+            guard index.number(of:target) != nil else { return "[Destino no encontrado]" }
+            return "\\hyperref[n\(target.uuidString)]{\(escape(index.crossReference(target)))}"
         case .footnote: return "\\footnote{\(escape(n.note))}"
         case .contents: return d.template.effectiveLayout.documentClass == .letter ? "" : "\\tableofcontents"
-        case .figureList,.tableList: return elementList(n.kind,in:d)
+        case .figureList,.tableList: return elementList(n.kind,in:d,index:index)
         case .separator: return "\\par\\medskip\\noindent\\rule{\\linewidth}{0.4pt}\\par\\medskip"
         }
     }
-    private static func elementList(_ kind:NodeKind,in document:NabDocument)->String {
+    private static func elementList(_ kind:NodeKind,in document:NabDocument,index:DocumentIndex)->String {
         let figures=kind == .figureList
         let command=figures ? "listoffigures" : "listoftables"
         let spanish=document.metadata.language.hasPrefix("es")
         let title=figures ? (spanish ? "Lista de figuras" : "List of Figures") : (spanish ? "Lista de tablas" : "List of Tables")
-        let entries=document.orderedNodes.filter{$0.kind == (figures ? .figure : .table)}.map {node in
+        let entries=index.orderedNodes.filter{$0.kind == (figures ? .figure : .table)}.map {node in
             let target="n"+node.id.uuidString
-            return "\\noindent\\hyperref[\(target)]{\(document.number(of:node.id) ?? 0). \(bodyText(node.caption))}\\nobreak\\dotfill\\pageref{\(target)}\\par"
+            return "\\noindent\\hyperref[\(target)]{\(index.number(of:node.id) ?? 0). \(bodyText(node.caption))}\\nobreak\\dotfill\\pageref{\(target)}\\par"
         }.joined(separator:"\n")
         let fallback="\\par\\medskip{\\large\\bfseries \(title)\\par}\n"+entries
         // Some journal classes and letter omit these commands. Keep a semantic fallback
@@ -236,7 +237,7 @@ public enum LaTeX {
             return bodyText(String(word))
         }.joined(separator:" ").replacingOccurrences(of:"\n",with:"\\newline{}")
     }
-    private static func table(_ n:AcademicNode,in d:NabDocument)->String {
+    private static func table(_ n:AcademicNode,in d:NabDocument,index:DocumentIndex)->String {
         let columns=max(1,n.rows.first?.count ?? 1),grid=n.tableStyle=="Cuadrícula",academic=n.tableStyle=="Académico"
         let multipage=n.rows.count>12 || n.rows.flatMap{$0}.reduce(0){$0+$1.count}>1200
         let label="\\label{n\(n.id.uuidString)}"
@@ -271,7 +272,7 @@ public enum LaTeX {
         let rows=n.rows.enumerated().map{index,values in row(values,header:n.header && index==0)+(index==0 ? middle : "")}.joined(separator:"\n")
         let content="\\begin{tabularx}{\\linewidth}{\(spec)}\(top)\n\(rows)\n\(bottom)\\end{tabularx}"
         if d.template.effectiveLayout.documentClass == .letter {
-            return "\\par\\medskip\\phantomsection\(label){\\small Tabla \(d.number(of:n.id) ?? 0). \(bodyText(n.caption))\\par}\n\(content)\\par{\\small \(notes)}"
+            return "\\par\\medskip\\phantomsection\(label){\\small Tabla \(index.number(of:n.id) ?? 0). \(bodyText(n.caption))\\par}\n\(content)\\par{\\small \(notes)}"
         }
         return "\\begin{table}[htbp]\\centering\\caption{\(bodyText(n.caption))}\(label)\n\(content)\\par{\\small \(notes)}\\end{table}"
     }

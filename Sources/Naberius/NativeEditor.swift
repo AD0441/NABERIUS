@@ -44,14 +44,15 @@ enum RichText {
     }
     static func attributed(_ d: NabDocument, citations: CitationOutput, equations:[MathExpression:NSImage] = [:],editingTable:UUID? = nil) -> NSAttributedString {
         let result = NSMutableAttributedString();var listNumber=0
-        for (index,b) in d.blocks.enumerated() {
+        let index=DocumentIndex(d)
+        for (blockOffset,b) in d.blocks.enumerated() {
             var attrs = attributes(style:b.style,template:d.template); attrs[.nabBlock] = b.id.uuidString
             if b.style == .bullet {result.append(NSAttributedString(string:"•\t",attributes:attrs));listNumber=0}
             else if b.style == .numbered {listNumber += 1;result.append(NSAttributedString(string:"\(listNumber).\t",attributes:attrs))}
             else {listNumber=0}
             for run in b.runs {
-                if let id = run.nodeID, let node = d.nodes.first(where:{$0.id==id}) {
-                    result.append(attachment(node,document:d,citations:citations,attrs:attrs,equations:equations,editingTable:editingTable)); continue
+                if let id = run.nodeID, let node = index.nodesByID[id] {
+                    result.append(attachment(node,document:d,citations:citations,attrs:attrs,equations:equations,editingTable:editingTable,index:index)); continue
                 }
                 var a = attrs; var font = a[.font] as! NSFont
                 var traits: NSFontTraitMask = []; if run.bold { traits.insert(.boldFontMask) }; if run.italic { traits.insert(.italicFontMask) }
@@ -61,23 +62,24 @@ enum RichText {
                 result.append(NSAttributedString(string:run.text,attributes:a))
             }
             if b.runs.isEmpty { /* Empty paragraph still receives identity on its newline. */ }
-            if index < d.blocks.count-1 { result.append(NSAttributedString(string:"\n",attributes:attrs)) }
+            if blockOffset < d.blocks.count-1 { result.append(NSAttributedString(string:"\n",attributes:attrs)) }
         }
         decorateLogos(result)
         return result
     }
-    static func attachment(_ n: AcademicNode, document d: NabDocument, citations: CitationOutput, attrs: [NSAttributedString.Key:Any], equations:[MathExpression:NSImage] = [:],editingTable:UUID? = nil) -> NSAttributedString {
+    static func attachment(_ n: AcademicNode, document d: NabDocument, citations: CitationOutput, attrs: [NSAttributedString.Key:Any], equations:[MathExpression:NSImage] = [:],editingTable:UUID? = nil,index documentIndex:DocumentIndex? = nil) -> NSAttributedString {
+        let index=documentIndex ?? DocumentIndex(d)
         let image: NSImage
         let inline = [.citation,.crossReference,.footnote].contains(n.kind) || (n.kind == .equation && n.inline)
         let width = inline ? 460.0 : min(n.width,570)
         switch n.kind {
         case .figure:
-            if let a = d.assets.first(where:{$0.id == n.assetID}), let source = NSImage(data:a.data) {
+            if let assetID=n.assetID,let a=index.assetsByID[assetID], let source = NSImage(data:a.data) {
                 let scale=min(width/max(source.size.width,1),450/max(source.size.height,1))
                 let w=source.size.width*scale,h=source.size.height*scale
                 image = NSImage(size:NSSize(width:w,height:h+54),flipped:false) { rect in
                     source.draw(in:CGRect(x:0,y:54,width:w,height:h),from:.zero,operation:.sourceOver,fraction:1,respectFlipped:false,hints:nil)
-                    drawLabel(L10n.format("Figura %@. %@",d.number(of:n.id) ?? 0,n.caption),in:CGRect(x:0,y:22,width:w,height:25),size:12)
+                    drawLabel(L10n.format("Figura %@. %@",index.number(of:n.id) ?? 0,n.caption),in:CGRect(x:0,y:22,width:w,height:25),size:12)
                     if !n.source.isEmpty { drawLabel(L10n.text("Fuente: ")+n.source,in:CGRect(x:0,y:2,width:w,height:20),size:10) }; return true
                 }
             } else { image = textImage(L10n.text("Imagen no encontrada"),width:width) }
@@ -86,7 +88,7 @@ enum RichText {
             let h=layout.height
             image=NSImage(size:NSSize(width:width,height:h),flipped:false){_ in
                 NSColor.textBackgroundColor.setFill();NSBezierPath(rect:NSRect(x:0,y:0,width:width,height:h)).fill()
-                drawLabel(L10n.format("Tabla %@. %@",d.number(of:n.id) ?? 0,n.caption),in:NSRect(x:0,y:h-25,width:width,height:24),size:12)
+                drawLabel(L10n.format("Tabla %@. %@",index.number(of:n.id) ?? 0,n.caption),in:NSRect(x:0,y:h-25,width:width,height:24),size:12)
                 var y=h-30
                 for (r,row) in n.rows.prefix(8).enumerated() {
                     let rowHeight=layout.heights[r];y -= rowHeight
@@ -103,9 +105,9 @@ enum RichText {
                 return true
             }
         case .equation:
-            let formula = n.math.readable + (n.numbered && !n.inline ? "     (\(d.number(of:n.id) ?? 0))" : "")
+            let formula = n.math.readable + (n.numbered && !n.inline ? "     (\(index.number(of:n.id) ?? 0))" : "")
             if let rendered = equations[n.math] {
-                let label = n.numbered && !n.inline ? "(\(d.number(of:n.id) ?? 0))" : ""
+                let label = n.numbered && !n.inline ? "(\(index.number(of:n.id) ?? 0))" : ""
                 let labelWidth = label.isEmpty ? 0 : min(38,width/4)
                 let ratio = min(1,(width-2*labelWidth)/max(1,rendered.size.width))
                 let contentSize = NSSize(width:rendered.size.width*ratio,height:rendered.size.height*ratio)
@@ -117,8 +119,8 @@ enum RichText {
                 }
             } else { image = textImage(formula,width:width,size:20,inline:inline) }
         case .citation: image = textImage(citations.citations[n.id] ?? L10n.text("[Cita bibliográfica]"),width:width,size:15,inline:true)
-        case .crossReference: image = textImage(d.crossReference(n.targetID),width:width,size:15,inline:true)
-        case .footnote: image = textImage("[\(d.number(of:n.id) ?? 1)]",width:60,size:12,inline:true)
+        case .crossReference: image = textImage(index.crossReference(n.targetID),width:width,size:15,inline:true)
+        case .footnote: image = textImage("[\(index.number(of:n.id) ?? 1)]",width:60,size:12,inline:true)
         case .separator:
             image=NSImage(size:NSSize(width:width,height:20),flipped:false){_ in
                 NSColor.separatorColor.setStroke();let line=NSBezierPath();line.move(to:NSPoint(x:0,y:10));line.line(to:NSPoint(x:width,y:10));line.lineWidth=0.5;line.stroke();return true
@@ -129,7 +131,7 @@ enum RichText {
         case .figureList,.tableList:
             let kind:NodeKind=n.kind == .figureList ? .figure : .table
             let title=n.kind == .figureList ? L10n.text("Lista de figuras") : L10n.text("Lista de tablas")
-            let entries=d.orderedNodes.filter{$0.kind==kind}.map {d.crossReference($0.id)+". "+$0.caption}
+            let entries=index.orderedNodes.filter{$0.kind==kind}.map {index.crossReference($0.id)+". "+$0.caption}
             let content=entries.isEmpty ? L10n.text("Inserta elementos para completar esta lista. El PDF incluye las páginas definitivas.") : entries.joined(separator:"\n")
             image=textImage(title+"\n"+content,width:width,size:14)
 

@@ -217,19 +217,9 @@ public struct NabDocument: Codable, Equatable, Identifiable, Sendable {
         return template.effectiveLayout.needsSchemaThree ? 3 : (template.package==nil ? 1 : 2)
     }
     public var wordCount: Int { WritingMetrics(blocks.map(\.text).joined(separator:"\n")).words }
-    public var orderedNodes: [AcademicNode] { blocks.flatMap(\.runs).compactMap { r in r.nodeID.flatMap { id in nodes.first { $0.id == id } } } }
-    public func number(of id: UUID) -> Int? {
-        guard let node = nodes.first(where: { $0.id == id }) else { return nil }
-        let list = orderedNodes.filter { $0.kind == node.kind && ($0.kind != .equation || ($0.numbered && !$0.inline)) }
-        return list.firstIndex(where: { $0.id == id }).map { $0 + 1 }
-    }
-    public func crossReference(_ id: UUID?) -> String {
-        guard let id else { return L10n.text("⚠ Destino no encontrado") }
-        if let b = blocks.first(where: { $0.id == id }), b.style.headingLevel != nil { return b.text }
-        guard let n = nodes.first(where: { $0.id == id }), let number = number(of: id) else { return L10n.text("⚠ Destino no encontrado") }
-        let name=switch n.kind {case .figure:L10n.text("Figura");case .table:L10n.text("Tabla");case .equation:L10n.text("Ecuación");default:L10n.text("Elemento")}
-        return "\(name) \(number)"
-    }
+    public var orderedNodes: [AcademicNode] { DocumentIndex(self).orderedNodes }
+    public func number(of id: UUID) -> Int? { DocumentIndex(self).number(of: id) }
+    public func crossReference(_ id: UUID?) -> String { DocumentIndex(self).crossReference(id) }
     public mutating func insert(_ node: AcademicNode, after blockID: UUID? = nil) {
         nodes.append(node)
         var block = Block(); block.runs = [TextRun("\u{fffc}",nodeID:node.id)]

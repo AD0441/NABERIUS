@@ -8,7 +8,8 @@ public struct MarkdownExport:Sendable {
     public init(_ document:NabDocument)throws {
         try NabArchive.validate(document)
         var files:[TemplateFile]=[],issues=Set<String>(),footnotes:[String]=[]
-        let nodes=Dictionary(uniqueKeysWithValues:document.nodes.map{($0.id,$0)})
+        let index=DocumentIndex(document)
+        let nodes=index.nodesByID
         let references=Dictionary(uniqueKeysWithValues:document.references.map{($0.id,$0)})
         func escaped(_ text:String)->String {
             text.reduce(into:""){result,c in if "\\`*_{}[]<>!#|~$-+.=()".contains(c){result += "\\"};result.append(c)}
@@ -20,7 +21,7 @@ public struct MarkdownExport:Sendable {
                 if n.numbered {issues.insert(L10n.text("La numeración y las referencias de ecuaciones quedan como texto; el lector Markdown debe admitir matemáticas TeX."))}
                 return n.inline ? "$"+LaTeX.equation(n.math)+"$" : "\n\n$$\n"+LaTeX.equation(n.math)+"\n$$\n\n"
             case .figure:
-                guard let asset=document.assets.first(where:{$0.id==n.assetID}) else{return ""}
+                guard let assetID=n.assetID,let asset=index.assetsByID[assetID] else{return ""}
                 let ext=switch asset.mediaType {case "image/jpeg":"jpg";case "application/pdf":"pdf";case "image/tiff":"tiff";default:"png"}
                 let path="assets/"+asset.id.uuidString+"."+ext
                 if !files.contains(where:{$0.path==path}) {files.append(TemplateFile(path:path,data:asset.data))}
@@ -41,7 +42,7 @@ public struct MarkdownExport:Sendable {
                 issues.insert(L10n.text("Las notas al pie requieren un lector Markdown con soporte de notas."))
                 let id="note-"+n.id.uuidString;footnotes.append("[^"+id+"]: "+escaped(n.note).replacingOccurrences(of:"\n",with:"\n    "));return "[^"+id+"]"
             case .crossReference:
-                issues.insert(L10n.text("Las referencias cruzadas quedan como texto estático."));return escaped(document.crossReference(n.targetID))
+                issues.insert(L10n.text("Las referencias cruzadas quedan como texto estático."));return escaped(index.crossReference(n.targetID))
             case .separator:return "\n\n---\n\n"
             case .contents,.figureList,.tableList:
                 issues.insert(L10n.text("Los índices automáticos no se exportan; deben regenerarse en el destino."));return ""

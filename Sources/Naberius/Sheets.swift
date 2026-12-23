@@ -77,7 +77,19 @@ struct CitationSheet:View {
 struct CrossReferenceSheet:View {
     let session:Session
     @Environment(\.dismiss) private var dismiss
-    var body:some View{List{ForEach(session.document?.blocks.filter{$0.style.headingLevel != nil} ?? []){b in Button(b.text){insert(b.id)}};ForEach(session.document?.orderedNodes.filter{[.figure,.table].contains($0.kind) || ($0.kind == .equation && $0.numbered && !$0.inline)} ?? []){n in Button((session.document?.crossReference(n.id) ?? "")+" · "+n.caption){insert(n.id)}}}.padding(12)}
+    var body:some View {
+        List {
+            if let document=session.document {
+                let index=DocumentIndex(document)
+                ForEach(document.blocks.filter{$0.style.headingLevel != nil}) { block in
+                    Button(block.text){insert(block.id)}
+                }
+                ForEach(index.orderedNodes.filter{[.figure,.table].contains($0.kind) || ($0.kind == .equation && $0.numbered && !$0.inline)}) { node in
+                    Button(index.crossReference(node.id)+" · "+node.caption){insert(node.id)}
+                }
+            }
+        }.padding(12)
+    }
     private func insert(_ id:UUID){if let nodeID=session.selectedNode,session.document?.nodes.first(where:{$0.id==nodeID})?.kind == .crossReference{session.mutate(L10n.text("Cambiar destino")){d in if let i=d.nodes.firstIndex(where:{$0.id==nodeID}){d.nodes[i].targetID=id}}}else{var n=AcademicNode(.crossReference);n.targetID=id;session.insert(n)};dismiss()}
 }
 struct AboutView:View {
