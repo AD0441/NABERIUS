@@ -32,7 +32,6 @@ struct Recent: Codable, Identifiable {
     var showCounts=false
     var showCitationCard=false
     var inspector = false
-    var showLibrary = false
     var showFind = false
     var sheet: Sheet?
     var citations = CitationOutput()
@@ -106,10 +105,10 @@ struct Recent: Codable, Identifiable {
     private var documentOperation=UUID()
     private var autosave: Task<Void,Never>?
     private var citationTask: Task<Void,Never>?
+    private var citationRequest=UUID()
     private var compileTask: Task<Void,Never>?
     private var retainedProofs:[Compilation]=[]
-    private var diskTask: Task<Void,Never>?
-    private var journalTask:Task<Void,Never>?
+    private var journalTask:Task<Void,Error>?
     private(set) var editVersion = 0
     var showReview=false
     var review:DocumentReview?
@@ -145,17 +144,64 @@ struct Recent: Codable, Identifiable {
         else if UserDefaults.standard.bool(forKey:"reopenLast"),let last=recent.first,FileManager.default.fileExists(atPath:last.path){open(URL(fileURLWithPath:last.path))}
     }
     func new(template: DocumentTemplate? = nil, example: Bool = false) {
-        resetReview();selectionText="";writingMetrics=WritingMetrics("");showCitationCard=false
-        editor?.finishEquationEditing();editor?.finishTableEditing();flushRecovery();documentOperation=UUID();cancelCompile();discardProofs();previewURL=nil;compilation=nil;previewIssue=nil;failedComposition=nil;failedPreviewVersion=nil;showProof=false;proofPage=0;proofPageCount=0
-        let chosen=template ?? templates.first(where:{$0.id == UserDefaults.standard.string(forKey:"defaultTemplateID")}) ?? DocumentTemplate.builtins[0]
-        if let package=chosen.package {
-            var draft=NabDocument(template:chosen);draft.metadata=package.initialMetadata()
-            draft.blocks=[Block(draft.metadata.title,style:.title),Block(package.plan.firstHeading.isEmpty ? L10n.text("Introducción") : package.plan.firstHeading,style:.heading1),Block()]
-            draft.cursor=Cursor(location:draft.blocks.map(\.text).joined(separator:"\n").utf16.count,length:0)
-            selectedStyle = .paragraph
-            document=draft
-        } else if example {var demo=NabDocument.example;if let template {demo.template=template};document=demo} else {document=NabDocument(template:chosen)}; currentURL = nil; expected = nil; selectedNode = nil; selectedBlock = nil; undo.removeAllActions(); status = L10n.text("Sin guardar · recuperación local"); revision += 1; if let d=document{queueJournal(d)}; refreshCitations(); changed();restorePreferredEditorMode()
+        beginDocumentChange()
+        let chosen = template
+            ?? templates.first { $0.id == preferences.string(forKey: "defaultTemplateID") }
+            ?? DocumentTemplate.builtins[0]
+        var draft: NabDocument
+        if let package = chosen.package {
+            draft = NabDocument(template: chosen)
+            draft.metadata = package.initialMetadata()
+            let heading = package.plan.firstHeading.isEmpty ? L10n.text("Introducción") : package.plan.firstHeading
+            draft.blocks = [Block(draft.metadata.title, style: .title), Block(heading, style: .heading1), Block()]
+            draft.cursor = Cursor(location: draft.blocks.map(\.text).joined(separator: "\n").utf16.count)
+        } else if example {
+            draft = .example
+            if let template { draft.template = template }
+        } else {
+            draft = NabDocument(template: chosen)
+        }
+        installDocument(draft)
+        queueJournal(draft)
+        changed()
+        restorePreferredEditorMode()
     }
+
+    @discardableResult private func beginDocumentChange() -> UUID {
+        editor?.finishEquationEditing()
+        editor?.finishTableEditing()
+        flushRecovery()
+        documentOperation = UUID()
+        cancelCompile()
+        cancelCitations()
+        return documentOperation
+    }
+
+    private func installDocument(_ snapshot: NabDocument, url: URL? = nil, fingerprint: Data? = nil) {
+        resetReview()
+        discardProofs()
+        previewURL = nil
+        compilation = nil
+        previewIssue = nil
+        failedComposition = nil
+        failedPreviewVersion = nil
+        showProof = false
+        proofPage = 0
+        proofPageCount = 0
+        document = snapshot
+        currentURL = url
+        expected = fingerprint
+        selectedNode = nil
+        selectedBlock = nil
+        selectedStyle = .paragraph
+        selectionText = ""
+        writingMetrics = WritingMetrics("")
+        showCitationCard = false
+        undo.removeAllActions()
+        revision += 1
+        refreshCitations()
+    }
+
     @discardableResult func installTemplate(_ template:DocumentTemplate)->String {
         if let package=template.package,let existing=templates.first(where:{$0.package?.files==package.files}) {return existing.id}
         templates.append(template);persistLocal();return template.id
@@ -167,7 +213,15 @@ struct Recent: Codable, Identifiable {
             if value as? String == blockID.uuidString {self.selectedBlock=blockID;editor.revealRange(NSRange(location:range.location,length:highlight ? range.length : 0));stop.pointee=true}
         }
     }
-    func goHome(){resetReview();editor?.finishEquationEditing();editor?.finishTableEditing();flushRecovery();documentOperation=UUID();document=nil;metricsTask?.cancel();writingMetrics=WritingMetrics("");selectionText="";cancelCompile();discardProofs()}
+    func goHome() {
+        beginDocumentChange()
+        resetReview()
+        document = nil
+        metricsTask?.cancel()
+        writingMetrics = WritingMetrics("")
+        selectionText = ""
+        discardProofs()
+    }
     func openPanel() {
         guard openFilePanel == nil else { return }
         let panel = NSOpenPanel()
@@ -190,16 +244,25 @@ struct Recent: Codable, Identifiable {
         }
     }
     func open(_ url: URL, recovered: Bool = false) {
-        editor?.finishEquationEditing();editor?.finishTableEditing();flushRecovery();let operation=UUID();documentOperation=operation;cancelCompile()
-        Task { do {
-            let (stored, hash) = try await disk.read(url)
-            let d = recovered ? try await disk.readRecovery(url) : stored
-            guard documentOperation==operation else{return}
-            self.resetReview();self.discardProofs();self.previewURL=nil;self.compilation=nil;self.previewIssue=nil;self.failedComposition=nil;self.failedPreviewVersion=nil;self.showProof=false;self.proofPage=0;self.proofPageCount=0;self.document = d; self.currentURL = recovered ? nil : url; self.expected = recovered ? nil : hash; self.undo.removeAllActions(); self.revision += 1; self.status = recovered ? L10n.text("Version recuperada · guarda una copia") : "Guardado"; self.selectedNode = nil;self.selectedBlock=nil;self.selectionText="";self.writingMetrics=WritingMetrics("");self.showCitationCard=false;self.changedAfterOpen()
-            if !recovered { self.recordRecent(url,title:d.metadata.title) }; self.refreshCitations();self.restorePreferredEditorMode()
-        } catch { self.error = error.localizedDescription } }
+        let operation = beginDocumentChange()
+        Task {
+            do {
+                let (stored, fingerprint) = try await disk.read(url)
+                let snapshot = recovered ? try await disk.readRecovery(url) : stored
+                guard documentOperation == operation else { return }
+                installDocument(snapshot, url: recovered ? nil : url, fingerprint: recovered ? nil : fingerprint)
+                status = recovered ? L10n.text("Version recuperada · guarda una copia") : "Guardado"
+                editVersion += 1
+                cancelNavigation()
+                scheduleMetrics()
+                if !recovered { recordRecent(url, title: snapshot.metadata.title) }
+                restorePreferredEditorMode()
+            } catch {
+                guard documentOperation == operation else { return }
+                self.error = error.localizedDescription
+            }
+        }
     }
-    private func changedAfterOpen() {editVersion += 1;cancelNavigation();scheduleMetrics()}
     func mutate(_ title: String = L10n.text("Editar documento"), registerUndo:Bool = true, _ body: (inout NabDocument)->Void) {
         guard var d = document else { return }; let old = d; body(&d)
         if d.template.package != nil {
@@ -246,20 +309,38 @@ struct Recent: Codable, Identifiable {
     }
     @concurrent private static func count(_ snapshot:NabDocument)async->WritingMetrics {WritingMetrics(snapshot.blocks.map(\.text).joined(separator:"\n"))}
     func waitForMetricsForTesting()async {await metricsTask?.value}
-    private func queueJournal(_ snapshot:NabDocument) {
-        let previous=journalTask,directory=support.appendingPathComponent("Recovery")
-        journalTask=Task {await previous?.value;do{try await disk.journal(snapshot,directory:directory)}catch{self.error=L10n.text("No se pudo persistir el diario de recuperación: ")+error.localizedDescription}}
+    private func queueJournal(_ snapshot: NabDocument) {
+        enqueueRecovery(snapshot, consolidate: false)
     }
+
+    private func enqueueRecovery(_ snapshot: NabDocument, consolidate: Bool) {
+        let previous = journalTask
+        let directory = support.appendingPathComponent("Recovery")
+        journalTask = Task {
+            // A later full snapshot can recover after an earlier disk failure.
+            _ = try? await previous?.value
+            do {
+                if consolidate { try await disk.recovery(snapshot, directory: directory) }
+                else { try await disk.journal(snapshot, directory: directory) }
+            } catch {
+                self.error = L10n.text("No se pudo persistir el diario de recuperación: ") + error.localizedDescription
+                throw error
+            }
+        }
+    }
+
     func flushRecovery() {
         autosave?.cancel()
-        guard let d = document else { return }
-        // A queued disk actor write owns a value snapshot even if the active document changes.
-        let directory = support.appendingPathComponent("Recovery")
-        Task { do { try await disk.recovery(d,directory:directory) } catch { logger.error("Recovery write failed: \(error.localizedDescription,privacy:.public)") } }
+        guard let snapshot = document else { return }
+        enqueueRecovery(snapshot, consolidate: true)
     }
+
     func finishRecovery() async throws {
-        autosave?.cancel();await journalTask?.value
-        if let d=document{try await disk.recovery(d,directory:support.appendingPathComponent("Recovery"))}
+        autosave?.cancel()
+        try await journalTask?.value
+        if let snapshot = document {
+            try await disk.recovery(snapshot, directory: support.appendingPathComponent("Recovery"))
+        }
     }
     func save(copy: Bool = false) { Task { await persist(forcePanel:true,copy:copy) } }
     func persist(forcePanel: Bool, copy: Bool = false) async {
@@ -273,7 +354,7 @@ struct Recent: Codable, Identifiable {
         saving = true; defer { saving = false;if version != editVersion && document?.id==d.id{Task{await self.persist(forcePanel:false)}} }
         status = "Guardando…"
         do {
-            await journalTask?.value
+            try await journalTask?.value
             try await disk.recovery(d,directory:support.appendingPathComponent("Recovery"))
             if let target {
                 let hash = try await disk.save(d,to:target,expected:target == currentURL ? expected : nil)
@@ -293,12 +374,31 @@ struct Recent: Codable, Identifiable {
             try JSONEncoder().encode(templates.filter{$0.category != "Integradas"}).write(to:support.appendingPathComponent("templates.json"),options:.atomic)
         } catch { self.error = L10n.text("No se pudo guardar la biblioteca o configuración local: ")+error.localizedDescription }
     }
-    func refreshCitations() {
-        citationTask?.cancel(); guard let d = document else { return }
-        citationTask = Task {
-            do {try await Task.sleep(for:.milliseconds(250));try Task.checkCancellation();let result = try await Self.citationsFor(d); guard document?.id == d.id, !Task.isCancelled else { return }; citations = result; revision += 1 }
-            catch { self.error = error.localizedDescription }
+    private func cancelCitations() {
+        citationRequest = UUID()
+        citationTask?.cancel()
+    }
+
+    @discardableResult func refreshCitations() -> Task<Void, Never>? {
+        cancelCitations()
+        guard let snapshot = document else { return nil }
+        let request = citationRequest
+        let task = Task {
+            do {
+                try await Task.sleep(for: .milliseconds(250))
+                let output = try await Self.citationsFor(snapshot)
+                guard !Task.isCancelled, citationRequest == request, document?.id == snapshot.id else { return }
+                citations = output
+                revision += 1
+            } catch is CancellationError {
+                // Superseded citation work is normal while editing.
+            } catch {
+                guard !Task.isCancelled, citationRequest == request, document?.id == snapshot.id else { return }
+                self.error = error.localizedDescription
+            }
         }
+        citationTask = task
+        return task
     }
     @concurrent static func citationsFor(_ d: NabDocument) async throws -> CitationOutput { try Bibliography.render(d) }
     func insert(_ input: AcademicNode) {
@@ -548,10 +648,13 @@ struct Recent: Codable, Identifiable {
     func waitForPreviewForTesting()async {await automaticTask?.value;await compileTask?.value}
     func autosaveForTestingCleanup() {metricsTask?.cancel();reviewTask?.cancel();navigationTask?.cancel();autosave?.cancel();citationTask?.cancel();automaticTask?.cancel();compileTask?.cancel()}
     func setTypewriterMode(_ enabled:Bool) {typewriterMode=enabled;preferences.set(enabled,forKey:"typewriterMode")}
-    func openCheckpoint(_ snapshot:NabDocument) {
-        new(template:snapshot.template)
-        document=snapshot;currentURL=nil;expected=nil;selectedBlock=nil;selectedNode=nil;selectionText="";restoreSelection=true
-        undo.removeAllActions();revision += 1;queueJournal(snapshot);refreshCitations();changed()
+    func openCheckpoint(_ snapshot: NabDocument) {
+        beginDocumentChange()
+        installDocument(snapshot)
+        restoreSelection = true
+        queueJournal(snapshot)
+        changed()
+        restorePreferredEditorMode()
     }
     func exportProject() {
         guard let d = document else { return }; let p = NSOpenPanel(); p.canChooseFiles = false; p.canChooseDirectories = true; p.canCreateDirectories = true; p.message = L10n.text("Selecciona la carpeta donde crear el proyecto LaTeX.")

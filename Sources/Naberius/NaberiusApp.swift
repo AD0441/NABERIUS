@@ -17,6 +17,7 @@ import NaberiusCore
 }
 final class AppDelegate:NSObject,NSApplicationDelegate {
     private var pendingURL:URL?
+    private(set) var terminationTask:Task<Void,Never>?
     weak var session:Session? {didSet {if let url=pendingURL,let session {pendingURL=nil;session.open(url)}}}
     func application(_ application:NSApplication,open urls:[URL]) {
         guard let url=urls.first else{return}
@@ -25,14 +26,28 @@ final class AppDelegate:NSObject,NSApplicationDelegate {
         NSApp.windows.first(where:{$0.canBecomeMain})?.makeKeyAndOrderFront(nil)
     }
     func applicationDidFinishLaunching(_ notification:Notification) { NSApp.setActivationPolicy(.regular); NSApp.activate(ignoringOtherApps:true) }
-    func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply {
-        guard let session,session.document != nil else { return .terminateNow }
-        Task {
-            do{try await session.finishRecovery();sender.reply(toApplicationShouldTerminate:true)}
-            catch{let alert=NSAlert();alert.messageText=L10n.text("No se pudo guardar la recuperación");alert.informativeText=error.localizedDescription;alert.addButton(withTitle:L10n.text("Volver al documento"));alert.runModal();sender.reply(toApplicationShouldTerminate:false)}
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        requestTermination { sender.reply(toApplicationShouldTerminate: $0) }
+    }
+
+    func requestTermination(reply: @escaping (Bool) -> Void) -> NSApplication.TerminateReply {
+        guard let session else { return .terminateNow }
+        terminationTask = Task {
+            do {
+                try await session.finishRecovery()
+                reply(true)
+            } catch {
+                let alert = NSAlert()
+                alert.messageText = L10n.text("No se pudo guardar la recuperación")
+                alert.informativeText = error.localizedDescription
+                alert.addButton(withTitle: L10n.text("Volver al documento"))
+                alert.runModal()
+                reply(false)
+            }
         }
         return .terminateLater
     }
+
 }
 struct AppCommands:Commands {
     let session:Session
