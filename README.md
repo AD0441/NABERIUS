@@ -6,9 +6,9 @@
   <p>
     <img alt="macOS 14 o posterior" src="https://img.shields.io/badge/macOS-14%2B-183B4A?style=flat-square&amp;logo=apple&amp;logoColor=white">
     <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple_Silicon-arm64-365D72?style=flat-square">
-    <img alt="Código 0.13.0" src="https://img.shields.io/badge/c%C3%B3digo-0.13.0-58616B?style=flat-square">
+    <img alt="Código 0.13.1" src="https://img.shields.io/badge/c%C3%B3digo-0.13.1-58616B?style=flat-square">
   </p>
-  <p><a href="https://github.com/AD0441/NABERIUS/releases/tag/v0.13.0">Descargar 0.13.0</a> · <a href="#qué-nos-diferencia">Ventajas</a> · <a href="#en-uso">En uso</a> · <a href="#empezar">Empezar</a> · <a href="docs/LIMITATIONS.md">Alcance</a> · <a href="https://ko-fi.com/C0C51WQ1T0">Apoyar</a></p>
+  <p><a href="https://github.com/AD0441/NABERIUS/releases/tag/v0.13.1">Descargar 0.13.1</a> · <a href="#qué-nos-diferencia">Ventajas</a> · <a href="#en-uso">En uso</a> · <a href="#empezar">Empezar</a> · <a href="docs/LIMITATIONS.md">Alcance</a> · <a href="https://ko-fi.com/C0C51WQ1T0">Apoyar</a></p>
 </div>
 
 ![NABERIUS: aplicación en su entorno de trabajo, logo sobre el nombre y eslogan. Simplicidad con impacto.](docs/assets/promo/photographic-cover.png)
@@ -19,9 +19,9 @@
 
 **Creado por Sebastián Pastén F.** Pertenece a la familia de [METATRON](https://github.com/AD0441/METATRON), [RAZIEL](https://github.com/AD0441/RAZIEL) y [PAIMON](https://github.com/AD0441/PAIMON): herramientas nativas, procesamiento local y apoyo voluntario.
 
-**Naberius 0.13.0.** Tectonic incluido, escritura y PDF real, matemáticas visuales y pruebas de plantillas locales. Esta versión añade historial con nombre, notas de revisión con copia PDF anotada, ficha rápida de citas, conteos de escritura y exportación Markdown o ZIP editorial con informe. [Guía de las nuevas herramientas](docs/WRITING_AND_EXCHANGE.md) · [Motor y catálogo](docs/RUNTIME_AND_TEMPLATES.md) · [Herramientas matemáticas](docs/MATH_TOOLS.md).
+**Naberius 0.13.1.** Escritura y recuperación más fiables: conserva las anclas de notas al aplicar estilos, corrige la numeración de ecuaciones y evita errores al sustituir citas. La generación de LaTeX utiliza un índice por documento para reducir recorridos repetidos. Mantiene Tectonic incluido, historial local, notas PDF y exportación Markdown o ZIP editorial. [Cambios de esta versión](CHANGELOG.md) · [Revisión y medición](docs/quality/README.md) · [Guía de escritura](docs/WRITING_AND_EXCHANGE.md).
 
-**Descarga: [Naberius 0.13.0 — versión preliminar para Apple Silicon](https://github.com/AD0441/NABERIUS/releases/tag/v0.13.0).** Incluye Tectonic 0.17.0 arm64 y licencias. [ZIP](https://github.com/AD0441/NABERIUS/releases/download/v0.13.0/Naberius.zip) · [SHA-256](https://github.com/AD0441/NABERIUS/releases/download/v0.13.0/Naberius.zip.sha256) · [Cambios](CHANGELOG.md).
+**Descarga: [Naberius 0.13.1 — versión preliminar para Apple Silicon](https://github.com/AD0441/NABERIUS/releases/tag/v0.13.1).** Incluye Tectonic 0.17.0 arm64 y licencias. [ZIP](https://github.com/AD0441/NABERIUS/releases/download/v0.13.1/Naberius.zip) · [SHA-256](https://github.com/AD0441/NABERIUS/releases/download/v0.13.1/Naberius.zip.sha256) · [Cambios](CHANGELOG.md).
 
 ## Simplicidad con impacto
 
@@ -131,7 +131,7 @@ Haz doble clic en una tabla para editar sus celdas dentro del documento. **Tab /
 
 ## Empezar
 
-[Descargar Naberius 0.13.0 para Apple Silicon](https://github.com/AD0441/NABERIUS/releases/tag/v0.13.0) · [Comprobar SHA-256](https://github.com/AD0441/NABERIUS/releases/download/v0.13.0/Naberius.zip.sha256)
+[Descargar Naberius 0.13.1 para Apple Silicon](https://github.com/AD0441/NABERIUS/releases/tag/v0.13.1) · [Comprobar SHA-256](https://github.com/AD0441/NABERIUS/releases/download/v0.13.1/Naberius.zip.sha256)
 
 Requiere **macOS 14 o posterior**. La app se ha verificado en un Apple M1 con 8 GB; Intel no está verificado. El ZIP tiene firma local ad hoc y no está notarizado.
 
@@ -140,7 +140,7 @@ Requiere **macOS 14 o posterior**. La app se ha verificado en un Apple M1 con 8 
 3. Aplica estilos y añade tablas, figuras, ecuaciones o referencias desde los menús.
 4. Guarda con **⌘S** y elige **Editor + PDF** para revisar la composición.
 
-**El paquete 0.13.0 incluye Tectonic para Apple Silicon.** En **Configuración → Composición** se comprueban arquitectura, versión e integridad. «Preparar recursos…» descarga expresamente los paquetes y fuentes del documento y comprueba después su PDF sin red. [Motor y catálogo de plantillas](docs/RUNTIME_AND_TEMPLATES.md).
+**El paquete 0.13.1 incluye Tectonic para Apple Silicon.** En **Configuración → Composición** se comprueban arquitectura, versión e integridad. «Preparar recursos…» descarga expresamente los paquetes y fuentes del documento y comprueba después su PDF sin red. [Motor y catálogo de plantillas](docs/RUNTIME_AND_TEMPLATES.md).
 
 Para compilar desde el código, usa Xcode con Swift 6.2 o posterior:
 
@@ -161,7 +161,7 @@ La interfaz usa SwiftUI, AppKit/TextKit y PDFKit. La composición y el trabajo d
 
 ## Validación
 
-La versión 0.13.0 pasó **209 pruebas ejecutadas** (206 funcionales y tres escenarios de catálogo/captura; cinco optativas omitidas), con Swift Testing de archivo y recuperación, edición AppKit, PDFKit, Tectonic y SyncTeX reales. Las nuevas vistas se capturan con datos sintéticos en claro y oscuro; esto no equivale a una auditoría física completa de interacción. [CI](https://github.com/AD0441/NABERIUS/actions) · [Pruebas y evidencias](docs/TESTING.md).
+La versión 0.13.1 pasó **221 pruebas funcionales** con Swift Testing, incluidas integraciones Tectonic/SyncTeX reales, archivo y recuperación, edición AppKit y exportaciones; ocho ensayos optativos de caché vacía, catálogo externo y capturas se omitieron. En Apple M1 con 8 GB, generar el LaTeX de un caso sintético con 600 objetos pasó de **483 a 10 ms**, conservando exactamente la salida. [Método y alcance de la medición](docs/quality/README.md). Las capturas de 0.13.0 siguen mostrando la apariencia de estas herramientas; no constituyen una auditoría física completa. [CI](https://github.com/AD0441/NABERIUS/actions) · [Pruebas y evidencias](docs/TESTING.md).
 
 ```sh
 python3 script/sync_localization.py --check

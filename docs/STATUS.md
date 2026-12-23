@@ -1,4 +1,4 @@
-# Estado de requisitos — 0.12.0 (local)
+# Estado de requisitos — 0.13.1
 
 Esta matriz usa «implementado» para la capacidad presente y «parcial / pendiente» cuando no cubre todavía el alcance completo. TESTING.md contiene la evidencia ejecutada; implementado no significa auditado en todas sus variantes. P1/P2 se conservan como hoja de ruta, salvo funciones básicas que se hayan incorporado. La revisión 0.2.0 y su evidencia están en TYPESETTING.md; las capturas/ensayos acotados no sustituyen la auditoría completa con VoiceOver.
 
@@ -17,6 +17,8 @@ La entrega local 0.11.0 incorpora N3: guía de ancho, medidas del PDF actual y p
 La entrega local 0.12.0 incorpora N4/N5: Tectonic incluido y comprobado, preparación explícita de recursos y catálogo con pruebas propias independientes del documento activo. Instalada 0.12.0 build 17; 191 pruebas funcionales regulares y ensayos editoriales/de caché documentados. El alcance y los límites de instalación/validación se registran en [RUNTIME_AND_TEMPLATES.md](RUNTIME_AND_TEMPLATES.md).
 
 La entrega 0.13.0 incorpora escritura, historial local, notas portables, anotaciones PDF comprobadas, Markdown, ZIP editorial y ficha de citas. [Guía y límites](WRITING_AND_EXCHANGE.md). No declara la versión 1.0 ni cierra la matriz completa de requisitos.
+
+La actualización 0.13.1 incorpora las correcciones de identidad, numeración, datos bibliográficos, cancelación y recuperación, junto al índice semántico por render. La revisión verificó 221 pruebas funcionales y preservó el formato .nab. [Informe de calidad](quality/README.md). El alcance pendiente de la matriz se conserva.
 
 | Código | Prioridad | Estado de esta entrega |
 | --- | --- | --- |

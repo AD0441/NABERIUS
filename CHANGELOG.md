@@ -1,12 +1,15 @@
 # Cambios
 
-## Sin publicar — revisión de calidad
+## 0.13.1 — 2026-12-23
 
 - Un solo flujo de adopción de documentos y una cola de recuperación con reintentos y errores propagados al cierre, incluso desde Inicio. Apertura de checkpoints sin documentos vacíos adicionales.
 - Citas canceladas sin alertas; formato aplicado por UUID semántico, conservando párrafos vacíos, contenido multilínea y anclas de notas.
 - Autores formados por delimitadores sin cierre inesperado; numeración de ecuaciones de bloque coherente con LaTeX.
 - Índice inmutable por render para objetos, recursos, títulos y números; elimina recorridos repetidos sin modificar el esquema .nab.
 - Cancelación comprobada antes de confirmar exportaciones y eliminación de estados/parámetros sin uso. [Informe y medición](docs/quality/README.md).
+
+- Generación de LaTeX medida con 600 objetos sintéticos: 483 → 10 ms, con salida idéntica. Es una medida de esa operación, no de la app completa.
+- Publicación del paquete optimizado, página principal y documentación actualizadas; conservación local de la versión anterior 0.13.0.
 
 ## 0.13.0 — 2026-12-01
 

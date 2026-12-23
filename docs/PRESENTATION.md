@@ -1,6 +1,8 @@
-# Presentación actual — Naberius 0.13.0
+# Presentación actual — Naberius 0.13.1
 
 La portada principal vigente es [photographic-cover.png](assets/promo/photographic-cover.png), aprobada para la familia de aplicaciones. Se conserva su [procedencia](assets/promo/photographic-cover.md). Las composiciones geométricas y la primera fotografía del escritorio descritas abajo son antecedentes y material de capacidades, no la portada actual.
+
+La entrega 0.13.1 conserva la apariencia y publica las mejoras de estabilidad y generación LaTeX descritas en [el informe de calidad](quality/README.md).
 
 La página principal de GitHub incorpora [notas de revisión](writing-tools/notes-light.png) e [historial oscuro](writing-tools/history-dark.png) de 0.13.0. Son vistas nativas con datos sintéticos; no fotografías del Mac ni documentos del usuario. [Índice de capturas](writing-tools/README.md). Mantiene autoría, Ko-fi y «Simplicidad con impacto».
 
