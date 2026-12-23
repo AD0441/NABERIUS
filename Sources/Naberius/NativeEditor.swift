@@ -314,22 +314,46 @@ final class NativeTextView: NSTextView, NSLayoutManagerDelegate {
         let normal=RichText.attributes(style:.paragraph,template:d.template),special=RichText.attributes(style:.pageBreak,template:d.template)
         let fragment=NSMutableAttributedString(string:"\n",attributes:normal);fragment.append(NSAttributedString(string:L10n.text("[Salto de página]\n"),attributes:special));insertText(fragment,replacementRange:selectedRange());typingAttributes=normal
     }
+    private func selectedBlockIDs(in document: NabDocument, selection: NSRange) -> Set<UUID> {
+        let content = attributedString()
+        let location = min(content.length, max(0, selection.location))
+        if selection.length == 0, location == content.length,
+           let last = document.blocks.last, last.text.isEmpty,
+           content.length == 0 || string.hasSuffix("\n") {
+            return [last.id]
+        }
+        guard content.length > 0 else { return [] }
+        var identities = Set<UUID>()
+        let range = selection.length == 0
+            ? NSRange(location: min(location, content.length - 1), length: 1)
+            : NSRange(location: location, length: min(selection.length, content.length - location))
+        content.enumerateAttribute(.nabBlock, in: range) { value, _, _ in
+            if let raw = value as? String, let id = UUID(uuidString: raw) { identities.insert(id) }
+        }
+        return identities
+    }
+
     func applyStyle(_ style: BlockStyle) {
-        guard let session,!session.showProof,let d=session.document else{return}
-        let selected=selectedRange(),ns=string as NSString
-        let start=ns.substring(to:min(selected.location,ns.length)).components(separatedBy:"\n").count-1
-        let end=ns.substring(to:min(selected.location+selected.length,ns.length)).components(separatedBy:"\n").count-1
-        var blocks=d.blocks.isEmpty ? [Block()] : d.blocks
-        let oldStyle=blocks[min(start,blocks.count-1)].style
-        for i in start...min(end,blocks.count-1){blocks[i].style=style}
-        session.mutate(L10n.text("Cambiar estilo")){$0.blocks=blocks}
-        guard let updated=session.document else{return}
-        let value=RichText.attributed(updated,citations:session.citations,equations:session.equationImages,editingTable:session.inlineTableID)
-        let delta=value.length-attributedString().length
-        textStorage?.setAttributedString(value)
-        let position=min(value.length,max(0,selected.location+(oldStyle == style ? 0 : delta)))
-        setSelectedRange(NSRange(location:position,length:min(selected.length,value.length-position)))
-        var attrs=RichText.attributes(style:style,template:d.template);attrs[.nabBlock]=blocks[min(start,blocks.count-1)].id.uuidString;typingAttributes=attrs;session.selectedStyle=style
+        guard let session, !session.showProof, let document = session.document else { return }
+        let selection = selectedRange()
+        var blocks = document.blocks.isEmpty ? [Block()] : document.blocks
+        let identities = document.blocks.isEmpty ? Set([blocks[0].id]) : selectedBlockIDs(in: document, selection: selection)
+        let affected = blocks.indices.filter { identities.contains(blocks[$0].id) }
+        guard let first = affected.first else { return }
+        let previousStyle = blocks[first].style
+        for index in affected { blocks[index].style = style }
+        session.mutate(L10n.text("Cambiar estilo")) { $0.blocks = blocks }
+        guard let updated = session.document else { return }
+        let rendered = RichText.attributed(updated, citations: session.citations,
+            equations: session.equationImages, editingTable: session.inlineTableID)
+        let delta = rendered.length - attributedString().length
+        textStorage?.setAttributedString(rendered)
+        let position = min(rendered.length, max(0, selection.location + (previousStyle == style ? 0 : delta)))
+        setSelectedRange(NSRange(location: position, length: min(selection.length, rendered.length - position)))
+        var attributes = RichText.attributes(style: style, template: updated.template)
+        attributes[.nabBlock] = blocks[first].id.uuidString
+        typingAttributes = attributes
+        session.selectedStyle = style
     }
     func insertNode(_ n: AcademicNode) {
         guard let session, let d = session.document else { return }

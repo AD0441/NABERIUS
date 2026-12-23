@@ -56,8 +56,13 @@ import Testing
         try FileManager.default.removeItem(at:directory)
         try Data("blocked".utf8).write(to:directory)
         blocked.mutate{$0.blocks=[Block("No se puede persistir")]}
+        let blockedID=try #require(blocked.document?.id)
         blocked.goHome()
         await #expect(throws:(any Error).self){try await blocked.finishRecovery()}
+        try FileManager.default.removeItem(at:directory)
+        try await blocked.finishRecovery()
+        let repaired=directory.appendingPathComponent(blockedID.uuidString+".nab")
+        #expect(try await DocumentDisk().readRecovery(repaired).blocks[0].text=="No se puede persistir")
     }
     @Test func terminationFromHomeDefersUntilRecoveryFinishes()async throws {
         _=NSApplication.shared

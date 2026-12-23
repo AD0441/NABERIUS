@@ -3,7 +3,6 @@ import Observation
 import PDFKit
 import NaberiusCore
 import UniformTypeIdentifiers
-import os
 
 struct Recent: Codable, Identifiable {
     var path: String
@@ -109,6 +108,12 @@ struct Recent: Codable, Identifiable {
     private var compileTask: Task<Void,Never>?
     private var retainedProofs:[Compilation]=[]
     private var journalTask:Task<Void,Error>?
+    private struct PendingRecovery {
+        let request: UUID
+        let snapshot: NabDocument
+        var failure: Error?
+    }
+    private var pendingRecovery: [UUID: PendingRecovery] = [:]
     private(set) var editVersion = 0
     var showReview=false
     var review:DocumentReview?
@@ -121,7 +126,6 @@ struct Recent: Codable, Identifiable {
     private var lastTypingEnd=0
     var restoreSelection=false
     private var saving = false
-    private let logger = Logger(subsystem:"cl.sebastianpasten.Naberius",category:"Document")
     let support: URL
     enum Sheet: String, Identifiable { case templates, library, insert, citation, link, reference, about, export, recovery, diagnostic, abstractEditor, resources, history, notes, markdown, editorial; var id: String { rawValue } }
     init(supportDirectory:URL? = nil,compilationService:(any DocumentCompiling)? = nil,preferences:UserDefaults? = nil,navigationService:(any PDFNavigating)?=nil) {
@@ -316,14 +320,22 @@ struct Recent: Codable, Identifiable {
     private func enqueueRecovery(_ snapshot: NabDocument, consolidate: Bool) {
         let previous = journalTask
         let directory = support.appendingPathComponent("Recovery")
+        let request = UUID()
+        pendingRecovery[snapshot.id] = PendingRecovery(request: request, snapshot: snapshot)
         journalTask = Task {
             // A later full snapshot can recover after an earlier disk failure.
             _ = try? await previous?.value
             do {
                 if consolidate { try await disk.recovery(snapshot, directory: directory) }
                 else { try await disk.journal(snapshot, directory: directory) }
+                if pendingRecovery[snapshot.id]?.request == request {
+                    pendingRecovery.removeValue(forKey: snapshot.id)
+                }
             } catch {
-                self.error = L10n.text("No se pudo persistir el diario de recuperación: ") + error.localizedDescription
+                if pendingRecovery[snapshot.id]?.request == request {
+                    pendingRecovery[snapshot.id]?.failure = error
+                    self.error = L10n.text("No se pudo persistir el diario de recuperación: ") + error.localizedDescription
+                }
                 throw error
             }
         }
@@ -337,10 +349,17 @@ struct Recent: Codable, Identifiable {
 
     func finishRecovery() async throws {
         autosave?.cancel()
+        try await completeRecovery()
+    }
+
+    private func completeRecovery() async throws {
+        _ = try? await journalTask?.value
+        // Failed snapshots stay available after Home and can be retried after storage is repaired.
+        let retries = pendingRecovery.values.map(\.snapshot).filter { $0.id != document?.id }
+        for snapshot in retries { enqueueRecovery(snapshot, consolidate: true) }
+        if let snapshot = document { enqueueRecovery(snapshot, consolidate: true) }
         try await journalTask?.value
-        if let snapshot = document {
-            try await disk.recovery(snapshot, directory: support.appendingPathComponent("Recovery"))
-        }
+        if let failure = pendingRecovery.values.compactMap(\.failure).first { throw failure }
     }
     func save(copy: Bool = false) { Task { await persist(forcePanel:true,copy:copy) } }
     func persist(forcePanel: Bool, copy: Bool = false) async {
@@ -354,8 +373,7 @@ struct Recent: Codable, Identifiable {
         saving = true; defer { saving = false;if version != editVersion && document?.id==d.id{Task{await self.persist(forcePanel:false)}} }
         status = "Guardando…"
         do {
-            try await journalTask?.value
-            try await disk.recovery(d,directory:support.appendingPathComponent("Recovery"))
+            try await completeRecovery()
             if let target {
                 let hash = try await disk.save(d,to:target,expected:target == currentURL ? expected : nil)
                 guard document?.id == d.id else { return }

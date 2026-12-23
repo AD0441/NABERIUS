@@ -30,4 +30,22 @@ import Testing
         session.undo.redo()
         #expect(session.document?.blocks.map(\.id)==[leading.id,trailing.id])
     }
+    @Test func stylingAMultilineBlockUsesItsSemanticIdentity()throws {
+        _=NSApplication.shared
+        let folder=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let session=Session(supportDirectory:folder,preferences:UserDefaults(suiteName:UUID().uuidString))
+        defer{session.autosaveForTestingCleanup();try? FileManager.default.removeItem(at:folder)}
+        session.new();session.setAutomaticPreview(false)
+        let multiline=Block("A\nB"),untouched=Block("Siguiente")
+        session.mutate{$0.blocks=[multiline,untouched]}
+        let editor=NativeTextView();editor.session=session
+        editor.textStorage?.setAttributedString(RichText.attributed(try #require(session.document),citations:CitationOutput()))
+        editor.setSelectedRange(NSRange(location:2,length:0))
+        editor.applyStyle(.heading1)
+        #expect(session.document?.blocks.map(\.id)==[multiline.id,untouched.id])
+        #expect(session.document?.blocks[0].style == .heading1)
+        #expect(session.document?.blocks[1]==untouched)
+        #expect(session.document?.blocks[0].text=="A\nB")
+    }
+
 }
