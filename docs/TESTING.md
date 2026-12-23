@@ -1,5 +1,7 @@
 # Verificación — 30 de octubre de 2026
 
+Nota de conservación — 5 de diciembre de 2026: los registros locales completos se limitan ahora a 0.12.0 y 0.13.0. Se retiraron logs antiguos, exports reproducibles y copias de revisión duplicadas. Sus menciones siguientes describen ejecuciones históricas; los archivos versionados anteriores se recuperan desde Git. La evidencia actual de uso, diseño y licencias permanece. Ver [limpieza del proyecto](PROJECT_CLEANUP.md).
+
 **Versión actual 0.2.0: 40 pruebas correctas.** La sección inicial conserva las mediciones y ensayos de 0.1.0; la revisión 0.2.0 al final detalla la nueva composición y sus evidencias.
 
 ## Entorno

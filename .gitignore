@@ -16,3 +16,6 @@ dist/
 
 # Reproducible, verified engine download cache
 .vendor/
+
+# One local, recoverable prior source version; never publish generated backups
+/Version-anterior/

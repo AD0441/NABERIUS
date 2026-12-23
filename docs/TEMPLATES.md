@@ -11,7 +11,7 @@ Configuración → Plantillas reúne integradas, importadas y personales. Cada d
 | Libro | book | Portada, capítulos y sangría de párrafos |
 | Carta | letter | Destinatario, saludo, despedida y firma |
 
-Las seis clases/formats se compilaron realmente con Tectonic. No son certificación de una norma universitaria o editorial. Los PDF y fuentes de prueba están en `typesetting/`.
+Las seis clases/formats se compilaron realmente con Tectonic. No son certificación de una norma universitaria o editorial. Se conservan ejemplos seleccionados en `typesetting/`; los exports antiguos repetidos están recuperables mediante Git. Las fuentes usadas por la app permanecen en `Sources/NaberiusCore/Resources/Fonts/`.
 
 Propiedades: Latin Modern incluida y familias de sistema permitidas, cuerpo, interlineado, papel, margen uniforme, sangría, espacio entre párrafos, portada, numeración de títulos, encabezado, pie y número de página. Los anexos usan un estilo semántico que activa `\appendix`; los índices se componen a partir de la jerarquía. En informe, tesis y libro, Título 1 corresponde a un capítulo. La numeración de figuras, tablas y ecuaciones permanece global para conservar las referencias del modelo.
 
